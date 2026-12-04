@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-04
+
+- Refreshed the official documentation snapshot to [e5f44d33933f](https://github.com/hpcleuven/VscDocumentation/commit/e5f44d33933f051d04c9ce6e855dd544056ef363) (upstream commit date 2026-12-03); recomputed source hashes and guide review flags.
+
 ## 2026-11-27
 
 - Refreshed the official documentation snapshot to [5dcf92cc5c37](https://github.com/hpcleuven/VscDocumentation/commit/5dcf92cc5c37e0971e99db35af257e2a77ea7274) (upstream commit date 2026-11-27); recomputed source hashes and guide review flags.
