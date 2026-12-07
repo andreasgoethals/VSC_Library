@@ -1,6 +1,6 @@
 {
   "branch": "master",
-  "commit": "e5f44d33933f051d04c9ce6e855dd544056ef363",
+  "commit": "2f0ca993ed1752fb4770fc4dd99ec219c1e3ca42",
   "excluded_assets": {
     "images/cluster_view.odg": {
       "bytes": 44660,
@@ -1286,7 +1286,7 @@
   "repository": "https://github.com/hpcleuven/VscDocumentation",
   "schema_version": 1,
   "snapshot": "VSC Repository.txt",
-  "snapshot_sha256": "33773b9ecf54ecf0cc29f6ec5d9c84069297922db85e08aab5a30b5878629b64",
+  "snapshot_sha256": "ac15ff26a7db25a35d690f59f011a5a1d9a20202c8b7a2dd813e9e3c12e8d722",
   "text_files": {
     ".github/workflows/main.yml": {
       "bytes": 338,
@@ -1561,8 +1561,8 @@
       "sha256": "6a55cdc455f2e5a278d68399642c194e9d6902f4a987c18680a82374950a1295"
     },
     "source/brussel/tier1_sofia.rst": {
-      "bytes": 20483,
-      "sha256": "6718a9a0d2a4527cc441671767ca5753b3116899cbc19b465ad2773ed4a1498d"
+      "bytes": 21155,
+      "sha256": "8ee8973a648a15edf228dd2e167fea6e5ff2929ec44b7177c8da8e81e396f47b"
     },
     "source/brussel/tier1_sofia_changelog.rst": {
       "bytes": 3946,
@@ -1973,8 +1973,8 @@
       "sha256": "259f9480b9af687177cfda3afddc34ac35178d2efeaf84232be26e94f3b6950a"
     },
     "source/compute/software/installing_software/easybuild_spack.rst": {
-      "bytes": 11618,
-      "sha256": "0b237eb794626765d829c797cf6ab1aca91adb9d172be7356c233f42768b0686"
+      "bytes": 11636,
+      "sha256": "6abaec5d7cb2963c82e1462442986fd18c815c94055fcfb375e7b2c08a33645e"
     },
     "source/compute/software/installing_software/installing_software.rst": {
       "bytes": 266,
@@ -2049,8 +2049,8 @@
       "sha256": "78d1e66f3f56cf8b6f0c303d41ea497ee66ebc5f5ae118381104249208436796"
     },
     "source/compute/software/using_software/using_eessi.rst": {
-      "bytes": 6928,
-      "sha256": "03feb22df9428a7e84d43015552eeb024ad5b2b8ed20bf9b22cb1069593e8299"
+      "bytes": 7638,
+      "sha256": "3b4a39a505a23f04a46075fa4a20a237664c01b9c5ffacf441104697c260ea14"
     },
     "source/compute/software/using_software/using_software.rst": {
       "bytes": 1407,
@@ -2565,5 +2565,5 @@
       "sha256": "7a659282cded2a5a3d2a8fbdcba05427bfdbbcc31329f3c612f88d067a87ae4d"
     }
   },
-  "upstream_committed_at": "2026-12-03T11:32:48Z"
+  "upstream_committed_at": "2026-12-07T10:17:11Z"
 }
