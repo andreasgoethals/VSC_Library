@@ -1,6 +1,6 @@
 {
   "branch": "master",
-  "commit": "2f0ca993ed1752fb4770fc4dd99ec219c1e3ca42",
+  "commit": "5362b91fb99cb663b32075617e40e7569a0fe4af",
   "excluded_assets": {
     "images/cluster_view.odg": {
       "bytes": 44660,
@@ -1286,7 +1286,7 @@
   "repository": "https://github.com/hpcleuven/VscDocumentation",
   "schema_version": 1,
   "snapshot": "VSC Repository.txt",
-  "snapshot_sha256": "ac15ff26a7db25a35d690f59f011a5a1d9a20202c8b7a2dd813e9e3c12e8d722",
+  "snapshot_sha256": "445b68d769cfb327556deaebcf4b5df36b3f951347655a72938718d085d2af9b",
   "text_files": {
     ".github/workflows/main.yml": {
       "bytes": 338,
@@ -1981,8 +1981,8 @@
       "sha256": "971f2320ab2be9313175cf95a12f1f80281bb7dca43bb3a396587b65116999da"
     },
     "source/compute/software/installing_software/julia.rst": {
-      "bytes": 6888,
-      "sha256": "274862933e9a2b30ca8365b4de0c3033d01f4269a30b44d75472a8962265f573"
+      "bytes": 6959,
+      "sha256": "25853e6e3a7c85224a827d31a8c3eabbfd4e06b2df1ce9279197a49cf8fec931"
     },
     "source/compute/software/installing_software/perl_package_management.rst": {
       "bytes": 3456,
@@ -1997,8 +1997,8 @@
       "sha256": "50bec24cf2dafe26e86a838d516ae3e597e6f366d1c39ab58c901f9adeef67ac"
     },
     "source/compute/software/installing_software/r_package_management.rst": {
-      "bytes": 14339,
-      "sha256": "e8d4522f1df22e91c1696533a48c26f003d69acb7d1320a63ac04d1c22f6437a"
+      "bytes": 14526,
+      "sha256": "1e5cbfaa1a8c5b92088f997d495728c74e49504dbf148e4a20541a9588028bca"
     },
     "source/compute/software/installing_software/vsc_rproject.rst": {
       "bytes": 9157,
@@ -2565,5 +2565,5 @@
       "sha256": "7a659282cded2a5a3d2a8fbdcba05427bfdbbcc31329f3c612f88d067a87ae4d"
     }
   },
-  "upstream_committed_at": "2026-12-07T10:17:11Z"
+  "upstream_committed_at": "2026-12-07T16:16:21Z"
 }
