@@ -1,6 +1,6 @@
 {
   "branch": "master",
-  "commit": "5362b91fb99cb663b32075617e40e7569a0fe4af",
+  "commit": "1264ffee72a59c10c71facfcfebccce6ec5af1b5",
   "excluded_assets": {
     "images/cluster_view.odg": {
       "bytes": 44660,
@@ -1286,7 +1286,7 @@
   "repository": "https://github.com/hpcleuven/VscDocumentation",
   "schema_version": 1,
   "snapshot": "VSC Repository.txt",
-  "snapshot_sha256": "445b68d769cfb327556deaebcf4b5df36b3f951347655a72938718d085d2af9b",
+  "snapshot_sha256": "050a0f78cf4ce5ce5958c84d6e1fb8367f056028902b2046e27eae158b2870bd",
   "text_files": {
     ".github/workflows/main.yml": {
       "bytes": 338,
@@ -1617,8 +1617,8 @@
       "sha256": "daa7a364be87c3e84995083a2ec322abf36358ded19be7c8748dc74e7272bfa9"
     },
     "source/cloud/gpus.md": {
-      "bytes": 7916,
-      "sha256": "929d77b4fe7ceb1b46f9c77f3d7c40d47734a988f3e03cf8ea38efe6691619ef"
+      "bytes": 6231,
+      "sha256": "8c374682cf250233f88d78f1d54d6001edd51a17ee78fa8b68a06cc7032ffdb9"
     },
     "source/cloud/index.rst": {
       "bytes": 1078,
@@ -2565,5 +2565,5 @@
       "sha256": "7a659282cded2a5a3d2a8fbdcba05427bfdbbcc31329f3c612f88d067a87ae4d"
     }
   },
-  "upstream_committed_at": "2026-12-07T16:16:21Z"
+  "upstream_committed_at": "2026-12-09T13:57:35Z"
 }
