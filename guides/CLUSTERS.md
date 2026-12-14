@@ -4,6 +4,10 @@ Read [UPSTREAM_CHANGES.md](../UPSTREAM_CHANGES.md) for source-review flags.
 The table reflects the reviewed source revision recorded in
 [sources.json](../sources.json), not a real-time inventory of available nodes.
 
+Choosing a cluster also selects a parallel filesystem. Stage active data on
+Lustre for wICE and on GPFS for Mindwell. A shared project allocation covers
+one cluster. [Storage and transfer](STORAGE.md)
+
 ## Leuven CPU and GPU choices
 
 | Cluster | Partition | Main role |

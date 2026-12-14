@@ -8,7 +8,7 @@
 | VSC_DATA | 75 GiB | Persistent modest-I/O files, code and compact logs | Backup and snapshots |
 | VSC_SCRATCH | 500 GiB | Active compute working files | No backup; 30-day unused-file cleanup |
 | VSC_SCRATCH_NODE | 200 GiB on P100/V100, 600 GiB on other listed Leuven nodes | Job-local temporary data | Removed when the job ends |
-| Group project storage | Allocation-specific | Shared large persistent assets when approved | Verify that allocation's protection policy |
+| Group project storage | By request, per cluster | Shared active data on Lustre or GPFS | No backup. The team manages retention |
 
 The HOME/DATA defaults apply to Leuven/Hasselt accounts; other home institutes
 can have different quotas. Check both space and inode usage. A directory full
@@ -20,10 +20,22 @@ the [VSC account page](https://account.vscentrum.be) shows the same per-storage
 data. Use du sparingly: it stresses the shared file systems. Jobs may crash
 unexpectedly as usage approaches a limit.
 
-Do not assume group project storage is backed up because personal DATA is.
-Record the allocation's actual policy and restoration arrangements in the
-consuming project's docs/VSC.md. Preserve valuable checkpoints and independent
-copies of irreplaceable results.
+## Shared project storage
+
+A VSC group needs a separate allocation on each cluster. wICE uses Lustre
+(`VSC_PROJECT_LUSTRE1`) and still uses the older *staging* name in some paths.
+Mindwell uses GPFS (`VSC_PROJECT_GPFS1`). These variables point to the storage
+roots. Each group has its own directory below the appropriate root.
+
+KU Leuven bills project storage by monthly peak use. The team keeps track of
+active data and removes obsolete files. There is no automatic scratch-style
+cleanup, although inactive data can affect requests for additional space.
+Keep an independent copy of irreplaceable results. Neither project filesystem
+provides a backup.
+
+Group moderators have extended file-management permissions on Mindwell and on
+new wICE allocations. Older wICE groups can request them from the service desk.
+[Official Leuven storage policy](https://docs.vscentrum.be/leuven/tier2_hardware/kuleuven_storage.html#project-storage)
 
 ## Recover files from snapshots
 
@@ -41,7 +53,8 @@ must use the filesystem native to the compute cluster. Cross-mounted storage
 enables transfers, not a license to stream training data from the other cluster.
 Administrators may cancel jobs that violate this rule.
 
-VSC_SCRATCH resolves to the native scratch filesystem on the current node.
+On login nodes and wICE compute nodes, VSC_SCRATCH points to Lustre.
+On Mindwell compute nodes it points to GPFS. Each has a separate default 500 GiB quota.
 Use VSC_SCRATCH_LUSTRE1 and VSC_SCRATCH_GPFS1 when a transfer must name both
 locations explicitly. VSC_PROJECT_LUSTRE1 and VSC_PROJECT_GPFS1 identify group
 storage roots when available; the actual group directory is project-specific.
@@ -99,12 +112,14 @@ it can use virtual files and download content on demand. The documented macOS
 and Linux client downloads the selected tree, so select a small collection
 and check local disk space first. Check sync status before freeing local space
 and avoid concurrent edits to the same file. Use ManGO for metadata and
-permissions, and a supported bulk-transfer client for large datasets. This
+permissions, and a supported bulk-transfer client for large datasets.
+A ManGO persistent URL follows an object or collection across moves and
+renames. Deleting the item breaks the link. This
 client serves Tier-1 Data, separate from Leuven compute scratch.
 
 Sources: source/leuven/tier2_hardware/kuleuven_storage.rst,
 source/leuven/tier2_hardware/parallel_filesystems.rst,
 source/data/hpc_data_recovery.rst, source/data/hpc_data_recovery_leuven.rst,
 source/accounts/managing_disk_usage.rst, source/data/managing_storage_usage.rst,
-source/data/storage.rst, source/data/tier1data/clients.rst and
+source/data/tier1data/clients/mango_portal.rst, source/data/storage.rst, source/data/tier1data/clients.rst and
 source/data/tier1data/clients/ownCloud.rst.

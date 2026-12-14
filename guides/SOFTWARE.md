@@ -19,13 +19,21 @@ old project.
 
 ### Using EESSI at KU Leuven / UHasselt
 
-EESSI provides a separate software stack. Check that `ls /cvmfs/software.eessi.io`
+Use EESSI in a session separate from local modules to avoid incompatible dependencies. Check that `ls /cvmfs/software.eessi.io`
 lists files on the target cluster. In a fresh session or job, the Leuven instructions
 use `module --force purge`, `unset MODULEPATH` and
 `module use /cvmfs/software.eessi.io/init/modules/` in that order. Run
 `module avail EESSI` and load an available version. The source illustrates
 the procedure with `EESSI/2025.06`. Start a fresh session to return to the
 local stack. [Official EESSI instructions](https://docs.vscentrum.be/compute/software/using_software/using_eessi.html)
+
+### Debugging and profiling MPI programs
+
+Choose tools built for the compiler and MPI stack used by the application.
+For OpenMPI, check whether the target toolchain offers `tmpi` or `mpigdb`.
+For OpenMPI or Intel MPI, Score-P records profiles and traces, Scalasca
+analyses them and CubeGUI displays the results. Availability varies by
+toolchain. [Official MPI guidance](https://docs.vscentrum.be/compute/software/developing_software/mpi_for_distributed_programming.html)
 
 ## Python, virtual environments and conda
 

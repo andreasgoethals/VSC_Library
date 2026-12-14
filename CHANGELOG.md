@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-14
+
+- Clarified cluster-specific project storage, monthly peak billing, group permissions and backup coverage. Updated MPI tool guidance and reviewed the OnDemand and template dependencies.
+
+- Refreshed the official documentation snapshot to [bd7d64f7e60d](https://github.com/hpcleuven/VscDocumentation/commit/bd7d64f7e60d0126aedc2c950ade117e3341d102) (upstream commit date 2026-12-14); recomputed source hashes and guide review flags.
+
 ## 2026-12-09
 
 - Refreshed the official documentation snapshot to [1264ffee72a5](https://github.com/hpcleuven/VscDocumentation/commit/1264ffee72a59c10c71facfcfebccce6ec5af1b5) (upstream commit date 2026-12-09); recomputed source hashes and guide review flags.
