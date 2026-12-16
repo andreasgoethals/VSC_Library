@@ -1,8 +1,8 @@
 VSC Repository - automatically scraped official VSC documentation
 Repository: https://github.com/hpcleuven/VscDocumentation
 Branch: master
-Commit: bd7d64f7e60d0126aedc2c950ade117e3341d102
-Upstream commit date: 2026-12-14T13:22:29Z
+Commit: d2038323de6e6d3a95937038c00efedd004aa99e
+Upstream commit date: 2026-12-15T15:10:38Z
 License: GPL-3.0 (upstream LICENSE is included below and retained at repository root).
 Content is upstream source, including historical pages and site-specific tabs.
 Read guides/ for current KU Leuven interpretation; consult live status before running jobs.
@@ -190,6 +190,7 @@ Included files:
   source/compute/software/installing_software/r_package_management.rst
   source/compute/software/installing_software/vsc_rproject.rst
   source/compute/software/software_specific_guidelines/R.rst
+  source/compute/software/software_specific_guidelines/STAR-CCM+.rst
   source/compute/software/software_specific_guidelines/VASP.rst
   source/compute/software/software_specific_guidelines/matlab.rst
   source/compute/software/software_specific_guidelines/matlab_getting_started.rst
@@ -25070,6 +25071,63 @@ R
    r_integrating_c_functions
 
 ========================================================================
+FILE: source/compute/software/software_specific_guidelines/STAR-CCM+.rst
+========================================================================
+
+STAR-CCM+
+=========
+
+.. important::
+
+   STAR-CCM+ is proprietary commercial software developed by Siemens.
+   VSC sites **do not provide licenses** for it. Research groups or
+   departments can bring their own license to use this software on our HPC clusters.
+
+
+STAR-CCM+ bundles all its dependencies and does not need any additional
+software module beyond its own ``STAR-CCM+/xxxx`` module to work.
+
+Multi-node jobs should be carried out on cluster partitions with a high-speed
+InfiniBand interconnect. Network communication is automatically handled by the
+OpenMPI backend bundled in STAR-CCM+, which works well on our HPC clusters with
+default settings.
+
+Users with a Siemens Support Center account and the appropriate access permissions
+can consult the official
+`STAR-CCM+ documentation <https://support.sw.siemens.com/en-US/product/226870983>`_.
+
+The following is an example job script to run STAR-CCM+ simulations in parallel
+and in *batch* mode, which is a non-interactive mode of operation specially
+suited for jobs on the HPC. All you need for this job is a *.sim* file. 
+A *.sim* file is a native STAR-CCM+ file containing the simulation setup. 
+It can be created using STAR-CCM+ in an Open OnDemand Desktop session on the HPC.
+Alternatively, you can also prepare it on your own computer and then
+:doc:`uploaded to the cluster <../../../data/transfer>`. 
+STAR-CCM+ in batch mode has multiple options, the option ``-batch run,mesh`` runs
+the simulation and generates a new *.sim* file with the resulting mesh of the
+system.
+
+.. code-block::
+   :caption: Example job script to run STAR-CCM+ in parallel batch mode
+   :linenos:
+
+   #!/bin/bash
+   #SBATCH --job-name=STARCCM-batch
+   #SBATCH --output=%x-%j.out
+   #SBATCH --time=12:00:00
+   #SBATCH --nodes=4
+   #SBATCH --ntasks-per-node=2
+
+   module load STAR-CCM+/20.04.008
+
+   MACHINEFILE="$(mktemp)"
+   scontrol show hostnames "$SLURM_JOB_NODELIST" > $MACHINEFILE
+
+   SIMFILEPATH="$SLURM_SUBMIT_DIR/my_project_mesh.sim"
+
+   starccm+ -np $SLURM_NTASKS -machinefile $MACHINEFILE -batch run,mesh -load $SIMFILEPATH > $SLURM_JOB_NAME-$SLURM_JOB_ID.log
+
+========================================================================
 FILE: source/compute/software/software_specific_guidelines/VASP.rst
 ========================================================================
 VASP
@@ -26140,6 +26198,7 @@ Software-specific guidelines
    matlab
    R
    VASP
+   STAR-CCM+
 
 ========================================================================
 FILE: source/compute/software/using_software/cluster_modules.rst
@@ -30291,7 +30350,7 @@ Data transfer tools
 -------------------
 There are multiple ways in which you can transfer data to or from HPC storage:
 
-- Globus: either through its :ref:`web <globus-web>` or :ref:`command-line <cli>` interface. Multiple :ref:`managed collections <globus-collections>` exist, including collections for ManGO, Tier-1 Data and KU Leuven network drives. If no managed collection exists (e.g. for a local hard disk), you can still create a :ref:`local endpoint <globus-local-endpoints>`. For more information, please see the :ref:`Globus documentation pages <globus platform>`.
+- Globus: either through its :ref:`web <globus-web>` or :ref:`command-line <cli>` interface. Multiple :ref:`managed collections <globus-collections>` exist, including collections for ManGO, Tier-1 Data and KU Leuven network drives. If no managed collection exists (e.g. for a local hard disk), you can still create a :ref:`personal collection <globus-personal-collections>`. For more information, please see the :ref:`Globus documentation pages <globus platform>`.
 - iCommands/Python iRODS client/ManGO Portal: tools allowing data transfers to and from an iRODS-managed platform (i.e. ManGO and Tier-1 Data). For more information, please see the :ref:`corresponding research data page <clients>`.
 - Classic command-line tools (such as ``rsync`` and ``sftp``) and various GUI applications (see also the :ref:`data transfer page <data transfer>`).
 
@@ -37174,13 +37233,13 @@ FILE: source/globus/collections.rst
 Collections
 ===========
 
-With Globus, you might want to access data on various storage and computer systems, for example HPC clusters, laptops, or cloud storage. 
-Directories on those systems can be exposed to Globus as a **collection**.
+With Globus, you might want to access data on various storage and computer systems, for example HPC clusters, laptops, or cloud storage.
+A directory on those systems can be exposed to Globus as a :term:`collection <Globus Collection>`.
 To search and access a collection, you only need its name.
 However, you can only access collections if one of your linked accounts has access to the system.
-For example, the collection exposing KU Leuven's Tier-2 Scratch is only accessible for people with a VSC-account. 
+For example, the collection exposing KU Leuven's Tier-2 Scratch is only accessible for people with a VSC-account.
 
-An **endpoint** is a server that hosts one or multiple collections.
+An :term:`endpoint <Endpoint>` is a server that hosts one or multiple collections.
 
 
 
@@ -37196,10 +37255,10 @@ The VSC hosts a number of collections:
    :header-rows: 1
 
    * - Name
-     - Collection
-     - High assurance
-     - Guest collections
-   * - VUB Tier-2 
+     - :term:`Collection <Globus Collection>`
+     - :term:`High assurance <High Assurance Collection>`
+     - :term:`Guest collections <Guest Collection>`
+   * - VUB Tier-2
      - `VSC VUB Hydra <https://app.globus.org/file-manager/collections/2d1d4873-a849-4b9c-bd34-2034a2163003/overview>`_
      - No
      - Yes
@@ -37223,7 +37282,7 @@ The VSC hosts a number of collections:
      - `VSC KU Leuven tier2 /gpfs1/project <https://app.globus.org/file-manager/collections/49da2af5-d757-4998-8dc1-b5cecb91893d/overview>`_
      - No
      - Yes
-   * - KU Leuven Tier-2 (user directories)  
+   * - KU Leuven Tier-2 (user directories)
      - `VSC KU Leuven user directories <https://app.globus.org/file-manager/collections/b4ad28e2-d444-485f-97c5-ca5f6e0d3a2b/overview>`_
      - No
      - No
@@ -37236,9 +37295,9 @@ The VSC hosts a number of collections:
    :header-rows: 1
 
    * - Name
-     - Collection
-     - High assurance
-     - Guest collections
+     - :term:`Collection <Globus Collection>`
+     - :term:`High assurance <High Assurance Collection>`
+     - :term:`Guest collections <Guest Collection>`
    * - Tier-1 Hortense
      - `VSC UGent Tier1 projects <https://app.globus.org/file-manager/collections/ce533ba6-0b81-4640-bdc6-f3a6ff2d4b74/overview>`_
      - No
@@ -37256,9 +37315,9 @@ The VSC hosts a number of collections:
    :header-rows: 1
 
    * - Name
-     - Collection
-     - High assurance
-     - Guest collections
+     - :term:`Collection <Globus Collection>`
+     - :term:`High assurance <High Assurance Collection>`
+     - :term:`Guest collections <Guest Collection>`
    * - Tier-1 Data: kuleuven_tier1_pilot zone
      - `VSC iRODS irods.hpc.kuleuven.be <https://app.globus.org/file-manager/collections/7b4afc9a-e89d-4a79-bc8e-a2d9b1c53eda/overview>`_
      - No
@@ -37276,29 +37335,29 @@ The VSC hosts a number of collections:
 
 
 
- 
 
 
 
-.. _globus-local-endpoints:
 
-Local endpoints
-------------------
+.. _globus-personal-collections:
+
+Personal collections (Globus Connect Personal)
+----------------------------------------------
 
 
-Users can create and manage endpoints on their personal computers via `Globus Connect Personal`_. Globus Connect Personal is available for all major operating systems. Download the software and follow the installation instructions. During the setup process you will be asked to set the local endpoint. Each endpoint has a unique ID. Those ones created or managed by you are associated with your Globus account.
+Users can create and manage personal collections on their computers via :term:`Globus Connect Personal <Globus Connect>`. Globus Connect Personal is available for all major operating systems. Download the software and follow the installation instructions in the `Globus documentation <https://docs.globus.org/globus-connect-personal/install/>`__. During the setup process you will be asked to log in to Globus and give your personal collection a name. Each collection has a unique ID. Those created or managed by you are associated with your Globus account.
 
-To access and manage your local endpoints:
+To access and manage your personal collections:
 
-- Start the **Globus Connect Personal** applet.
+- Start the **Globus Connect Personal** applet and keep it running.
 
-- From a browser log into Globus and in the File Manager navigate to :bgrnd1:`Endpoints`. Then select the :bgrnd1:`Administered by you` tab.
+- From a browser log into Globus and navigate to :bgrnd1:`Collections` in the menu on the left. Then select the :bgrnd1:`Administered By You` tab.
 
-- To change the attributes of an endpoint click on its name. You can adjust a variety of settings like private or public, endpoint name, contact info, and encryption.
+- To change the attributes of a collection click on its name. You can adjust a variety of settings like private or public, display name, contact info, and encryption.
 
-.. figure:: local_endpoints/endpoints1.png
+.. figure:: personal_collections/endpoints1.png
 
-.. warning:: Users should use caution and carefully select the privacy permissions and attributes when creating endpoints on their personal computers.
+.. warning:: Users should use caution and carefully select the privacy permissions and attributes when creating collections on their personal computers.
 
 
 
@@ -37306,20 +37365,21 @@ To access and manage your local endpoints:
 Creating a managed endpoint
 ---------------------------
 
-The five Flemish universities have a `High Assurance subscription <https://www.globus.org/subscriptions>`_ for Globus, which allows the creation of extra managed endpoints. 
+The five Flemish universities have a `High Assurance subscription <https://www.globus.org/subscriptions>`_ for Globus, which allows the creation of extra managed endpoints.
 
-VSC users and researchers from those universities can create their own managed endpoint under this subscription.  
+VSC users and researchers from those universities can create their own managed endpoint under this subscription.
+Unlike a personal collection, a managed endpoint runs Globus Connect Server on a server or cluster, and can host one or more collections.
 
-You can find the technical prerequisites `here <https://docs.globus.org/globus-connect-server/v5.4/#globus_connect_server_prerequisites>`_.
+You can find the technical prerequisites in the `Globus Connect Server documentation <https://docs.globus.org/globus-connect-server/v5.4/#globus_connect_server_prerequisites>`_.
 
-If you want create your own managed endpoint, please mail to data@vscentrum.be. 
+If you want to create your own managed endpoint, please mail to data@vscentrum.be.
 
 ========================================================================
 FILE: source/globus/css.rst
 ========================================================================
 .. raw:: html
 
-   <style> .bgrnd1 {background-color:#DCDCDC; border-radius:5px} </style>
+   <style> .bgrnd1 {background-color:#DCDCDC; border-radius:5px} html[data-theme="dark"] .bgrnd1 {background-color:#4A4A4A} </style>
 
 .. role:: bgrnd1
 
@@ -37337,11 +37397,17 @@ Glossary
        A Globus Collection is a named location containing data you can access with Globus. Collections can be hosted on many different kinds of systems, including campus storage, HPC clusters, laptops, Amazon S3 buckets, Google Drive, and scientific instruments. When you use Globus, you don't need to know a physical location or details about storage. You only need a collection name. A collection allows authorized Globus users to browse and transfer files. Globus Collections can also be used for sharing data with others, for data publication, and for enabling discovery by other Globus users.
 
 
+   Guest Collection
+       A Guest Collection provides access to data on a storage system for the purpose of sharing it with other users. Globus accesses the storage system on behalf of the user who created the Guest Collection. The creator can grant other users permission to access the shared data without those users needing their own account on the storage system.
+
+   High Assurance Collection
+       High assurance collections are intended for protected and sensitive data. They can be created only under the High Assurance or HIPAA BAA subscription tier. Users must re-authenticate in each new application session (e.g., web browser session) and on each new device, and all data in transit is encrypted. See the Globus overview of `High Assurance collections <https://docs.globus.org/guides/overviews/high-assurance/>`__.
+
    Globus Connect
-       Globus Connect is used to host collections.
+       Globus Connect is used to host collections. Globus Connect *Server* makes campus storage, such as that of an HPC cluster, accessible via Globus. Globus Connect *Personal* allows you to use Globus on your personal computer or laptop.
 
    Endpoint
-       An endpoint is a server that hosts Globus Collections. If you want to be able to access, share, transfer, or manage data using Globus, the first step is to create an endpoint on the system where the data is (or will be) stored. An endpoint can be a laptop, a personal desktop system, a laboratory server, a campus data storage service, a cloud service, or an HPC cluster.
+       An endpoint refers to a Globus Connect Server installation, which can host one or more collections. A collection provides access to data and is what users interact with to browse and transfer files. Endpoints themselves do not provide direct access to files. Globus Connect Personal directly connects your personal computer to Globus as a mapped collection, so in that case there is no endpoint.
 
    Globus
        Globus is a data sharing and data transfer platform.
@@ -37732,8 +37798,8 @@ FILE: source/globus/sharing.rst
 Sharing data
 ============
 
-Globus allows you to share data with others, even if they do not have access to the same endpoints. 
-To share data with others, you need to create a **shared collection**, which is a shared folder on an existing collection.
+Globus allows you to share data with others, even if they do not have access to the same :term:`endpoints <Endpoint>`. 
+To share data with others, you need to create a :term:`guest collection <Guest Collection>`, which is a shared folder on an existing :term:`collection <Globus Collection>`.
 You can then give individual users, groups or even the whole world access to the data in that folder. 
 
 Data sharing policy
@@ -37889,7 +37955,7 @@ This section teaches you how to manage, transfer and share files from the Globus
 Managing files
 --------------
 
-Once you log in to Globus, you will immediately be transported to the **File Manager**, where you can browse and manage your files in your collections.  
+Once you log in to Globus, you will immediately be transported to the **File Manager**, where you can browse and manage your files in your :term:`collections <Globus Collection>`.
 
 .. figure:: using_globus_via_web/file_manager.png
 
@@ -37903,13 +37969,13 @@ In some collections, you might arrive immediately at your personal files. In oth
 You can move to other folders in two ways:
 
 - Type the path you want to go to in the 'Path' textbox and press 'enter'.
-- Click on the name/icon of a folder to move into it. 
+- Click on the name/icon of a folder to move into it.
 
 
 .. figure:: using_globus_via_web/file_manager_2.png
 
 
-If you ever want to go back to the previous level, you can click on the button 'up one folder'. 
+If you ever want to go back to the previous level, you can click on the button 'up one folder'.
 
 
 Uploading/downloading files via HTTPS
@@ -37919,32 +37985,32 @@ The Globus web interface allows you to upload and download data from your local 
 
 .. warning::
    It is only possible to download individual files over HTTPS and this method is subject to a file size limit of 1GB.
-   If you need to download (nested) folders or perform larger transfers, we suggest using :ref:`globus-local-endpoints`.
+   If you need to download (nested) folders or perform larger transfers, we suggest using :ref:`globus-personal-collections`.
 
 To upload a collection, click on the 'Upload' icon:
 
 .. figure:: using_globus_via_web/https_1.png
 
-Globus might ask you for consent to move files over HTTPS. After being moved back to the file manager, click on the 'Upload' icon again.  
+Globus might ask you for consent to move files over HTTPS. After being moved back to the file manager, click on the 'Upload' icon again.
 You will be presented with a choice between 'Select Files to Upload' and 'Select Folder to Upload'. Once you click one of these buttons, a wizard will open to help you select the files/folder to upload.
 
 
 .. figure:: using_globus_via_web/https_2.png
 
-To download a file over HTTPS, hover over its name. You should see a checkbox appearing next to the name: click it.  
+To download a file over HTTPS, hover over its name. You should see a checkbox appearing next to the name: click it.
 
-In the menu on the right, you should see the icon 'Download' lighting up. 
+In the menu on the right, you should see the icon 'Download' lighting up.
 When you click this, the file will be downloaded to the 'Downloads' folder on your PC.
 
 
 Transferring files between collections
 --------------------------------------
 
-The main goal of Globus is to transfer data from one collection to another.  
+The main goal of Globus is to transfer data from one collection to another.
 
 A standard Globus transfer will copy data between locations. If data should be moved, you can consider first copying the data and then removing it yourself from the source.
 
-To do a transfer, you first need to open a second panel inside the file manager by clicking the middle button next to 'Panel' in the top right corner. 
+To do a transfer, you first need to open a second panel inside the file manager by clicking the middle button next to 'Panel' in the top right corner.
 
 Next, you can use the collection search bar on the right side to search for a second collection:
 
@@ -37954,76 +38020,77 @@ Your account remembers your panel settings when you close the website, so you do
 
 To transfer a file from collection A to collection B:
 
-- Click on the panel of collection A to select it. 
+- Click on the panel of collection A to select it.
 - Click the checkboxes next to the file(s)/folder(s) you would like to transfer.
-- Before starting the transfer, verify you are in the correct folder in collection B. This will be the destination of the transfer. 
-- Click on the 'start' button above collection A. 
+- Before starting the transfer, verify you are in the correct folder in collection B. This will be the destination of the transfer.
+- Click on the 'start' button above collection A.
 
 Conveniently, the arrow on the start button indicated the direction of the transfer.
 
 .. figure:: using_globus_via_web/transfer.png
 
-Additionally, Globus has a multitude of options for transfers under the dropdown 'Transfer & Timer Options', between the start buttons. 
+Additionally, Globus has a multitude of options for transfers under the dropdown 'Transfer & Timer Options', between the start buttons.
 
 .. note::
    One of the options is related to encryption.
-   While the control channel (your login and command data) is always encrypted, the data channel between endpoints is authenticated but unencrypted in standard configurations to maximize transfer speeds. If you transfer sensitive data, check if the encryption option is activated. 
+   While the control channel (your login and command data) is always encrypted, the data channel between endpoints is authenticated but unencrypted in standard configurations to maximize transfer speeds. If you transfer sensitive data, check if the encryption option is activated.
 
 .. note::
-   Each panel has a 'refresh' button, represented by a circular arrow. 
-   If you don't see your files yet after a transfer has been completed, you should refresh the collection. 
+   Each panel has a 'refresh' button, represented by a circular arrow.
+   If you don't see your files yet after a transfer has been completed, you should refresh the collection.
 
-Transfers between endpoints are 'fire-and-forget': once they are started, you can close Globus, and the transfer will continue.  
+Transfers between endpoints are 'fire-and-forget': once they are started, you can close Globus, and the transfer will continue.
 You can follow-up on both running and completed transfers in the 'activity' tab on the left side of the page.
 By default, Globus will also send you a mail when a transfer has been completed.
 
-.. note::
-   If you are transferring data from or to a local endpoint, of course you need to keep the Globus Personal Connect app running.
-   However, you can still close the Globus web page. 
+.. warning::
+   If you are transferring data from or to a personal collection, you will need to keep the :term:`Globus Connect Personal <Globus Connect>` app running
+   (and hence also your personal computer).
+   However, you can still close the Globus web page.
 
 
-Synchronizing folders (repeatedly) between collections 
+Synchronizing folders (repeatedly) between collections
 ------------------------------------------------------
 
 When transferring data, you have the option to turn the transfer into a synchronization.
-For each file, Globus will check whether the same file is already present in the destination collection. 
+For each file, Globus will check whether the same file is already present in the destination collection.
 Globus will then only transfer files which aren't yet in the destination collection, or which have outdated contents there.
 
 By default, Globus compares checksums between the file on the source and the destination to determine whether a file should be transferred.
 However, in the dropdown 'Transfer & Timer Options', you can find alternative options.
 
-To synchronize a file or folder from one collection to another: 
+To synchronize a file or folder from one collection to another:
 
 - Click the checkbox next to the file or folder you want to transfer.
 - Open the dropdown 'Transfer & Timer Options' and click the checkbox 'sync - only transfer new or changed files'.
-- Optionally, change the criteria by which Globus decides to transfer files or not. 
-- Click on the 'Start' button above the source collection. 
+- Optionally, change the criteria by which Globus decides to transfer files or not.
+- Click on the 'Start' button above the source collection.
 
 .. figure:: using_globus_via_web/sync.png
 
 .. note::
 
    In some cases, when you want to synchronize data from folder1 in collection A to collection B, you might already have a folder1 in collection B.
-   
+
    Please remember you should transfer to the parent directory of folder1, not to folder1 itself.
-   
-   If you open folder1 in the panel of collection B, a new folder 'folder1' under your existing folder1 will be created. 
+
+   If you open folder1 in the panel of collection B, a new folder 'folder1' under your existing folder1 will be created.
 
 A common use case is when people want to push data from a folder in collection A automatically to a folder in collection B, recurringly.
-This way, you can easily create a folder where you can just drop in files, and they get uploaded to another server overnight. 
+This way, you can easily create a folder where you can just drop in files, and they get uploaded to another server overnight.
 To schedule this, we can use the timer options of Globus:
 
-- In the panel of collection A, click the checkbox on the folder you would like to synchronize. 
+- In the panel of collection A, click the checkbox on the folder you would like to synchronize.
 - In the panel collection B, browse to the place where the corresponding folder is or needs to be created.
 - In the dropdown 'Transfer & Timer Options', click the checkbox 'sync - only transfer new or changed files'.
 - In that same dropdown, scroll down and set 'Schedule Start' to the moment you want the synchronizations to start.
-- Underneath, select how often the synchronization should happen. 
+- Underneath, select how often the synchronization should happen.
    - For example, to schedule this synchronization every week forever, set 'Repeat' to 'days', set 'every X days' to 7 and 'ends' to 'never'.
-- Click on the 'Start' button above the source collection. 
+- Click on the 'Start' button above the source collection.
 
 .. figure:: using_globus_via_web/timer.png
 
-You can get an overview of all scheduled transfers and synchronizations on the 'activity' tab (on the left side of the page) under the subtab 'timers'. 
+You can get an overview of all scheduled transfers and synchronizations on the 'activity' tab (on the left side of the page) under the subtab 'timers'.
 You can click on any process to get more info, or click on the trashbin icon next to one to cancel the process.
 
 .. figure:: using_globus_via_web/activity_timers.png

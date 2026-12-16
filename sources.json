@@ -1,6 +1,6 @@
 {
   "branch": "master",
-  "commit": "bd7d64f7e60d0126aedc2c950ade117e3341d102",
+  "commit": "d2038323de6e6d3a95937038c00efedd004aa99e",
   "excluded_assets": {
     "images/cluster_view.odg": {
       "bytes": 44660,
@@ -1117,10 +1117,10 @@
       "reason": "binary asset; see upstream",
       "sha256": "3e4c67f32add6f0381eded0802122d18062ea056b2af867118f92cf990377293"
     },
-    "source/globus/local_endpoints/endpoints1.png": {
-      "bytes": 33106,
+    "source/globus/personal_collections/endpoints1.png": {
+      "bytes": 69804,
       "reason": "binary asset; see upstream",
-      "sha256": "8f0338eb652d736867fdf76d85ed4fe42c8829985f8ff3d13ed3d0f194212631"
+      "sha256": "b203f084427cdd1b15b45441c5be2bec3b960762820efda25c7b926fd1dac675"
     },
     "source/globus/sharing/add_permissions.png": {
       "bytes": 66710,
@@ -1286,7 +1286,7 @@
   "repository": "https://github.com/hpcleuven/VscDocumentation",
   "schema_version": 1,
   "snapshot": "VSC Repository.txt",
-  "snapshot_sha256": "3286a2ce068af0cb073b7d644d7693b9cbf6be213d7bb59c37e11414bde9fc29",
+  "snapshot_sha256": "1674ee6c48c09553b987435a723f204135660a1f7414c71c33ecb5709a8a1ad3",
   "text_files": {
     ".github/workflows/main.yml": {
       "bytes": 338,
@@ -2008,6 +2008,10 @@
       "bytes": 103,
       "sha256": "1c125cd82615ab159c5e36f64b9759f696fbad48a8f70e50cd66b0785b4ca0e4"
     },
+    "source/compute/software/software_specific_guidelines/STAR-CCM+.rst": {
+      "bytes": 2110,
+      "sha256": "ef611987cf740678d8036eabc5bf179f33456907dbb22d15fefbef32dcf38379"
+    },
     "source/compute/software/software_specific_guidelines/VASP.rst": {
       "bytes": 140,
       "sha256": "0af8b55f205e7018be33711effe56bd07cbbb93f980f56d504413fbb896e08d1"
@@ -2033,8 +2037,8 @@
       "sha256": "49faf18e0e1b21337a902a8af391174898a395669be2006393a4f5a1c65eed83"
     },
     "source/compute/software/software_specific_guidelines/software_specific_guidelines.rst": {
-      "bytes": 147,
-      "sha256": "3bfddfc7df0c88807f3bc1c147fd6bf15b6ce28a7441d249cc4eeb9809b49c8e"
+      "bytes": 160,
+      "sha256": "267ba69fe7fcf26ee43727c78310efe7245500c9383ed26bca2051247f43354c"
     },
     "source/compute/software/using_software/cluster_modules.rst": {
       "bytes": 10881,
@@ -2169,8 +2173,8 @@
       "sha256": "32d67d6d247b9dd69c1f8d42943a75713e8cf1ddad30eb1b72d0e81ad66288a5"
     },
     "source/data/data_management_guidelines.rst": {
-      "bytes": 15795,
-      "sha256": "f4a4b19c069bade8a52a6b9aa0b1f001124f8f816627c913507d622d155f790a"
+      "bytes": 15805,
+      "sha256": "d0c1546c888083240bd182c46a8b981bb920abba1c4d49acc6a3397ac59ebc06"
     },
     "source/data/hpc_data_recovery.rst": {
       "bytes": 3821,
@@ -2345,16 +2349,16 @@
       "sha256": "d20d9338568ce003e6e1b665fe6bd83fc4bc946bde7df47106f7c8d0ea77c0c0"
     },
     "source/globus/collections.rst": {
-      "bytes": 5691,
-      "sha256": "42f1ce6d5e0259b3b2d6de985258127482b89923d034149b88eb7852dc0b7918"
+      "bytes": 6421,
+      "sha256": "a9ae06946b5b4ea0993ea575534f32eb05fffa4066929fc1c27b121b3df4b9c1"
     },
     "source/globus/css.rst": {
-      "bytes": 107,
-      "sha256": "86e02017caca18405e0ba1778c1af62badf1d47599acfb858801ff333d9f903c"
+      "bytes": 166,
+      "sha256": "915a39664810bbc2dfe622fc31d97abd22121a8477936c72fb40065a3e1e0171"
     },
     "source/globus/glossary.rst": {
-      "bytes": 1262,
-      "sha256": "bb40aae7796952239e2647cd41b48088017f2dea4670487427f0803dabab12e9"
+      "bytes": 2305,
+      "sha256": "0dc338165c08053eedaf63e50d1d443cc028df405f2b336cdd7eaad7a45dfac1"
     },
     "source/globus/groups.rst": {
       "bytes": 3886,
@@ -2369,12 +2373,12 @@
       "sha256": "bcbb0504fcb0c0b2d5114dd99f52113f02f483b52cf2fc9c547fe8b17e83419a"
     },
     "source/globus/sharing.rst": {
-      "bytes": 5995,
-      "sha256": "e5edc4598099dab47c0386d5eeab8dbc559a86ad9b1021052e2b94a91f8cb874"
+      "bytes": 6064,
+      "sha256": "c8ea2fc4c8dc09e90b5894ab6c4d1e426b7d13a88421405292a14e9a03abfb45"
     },
     "source/globus/using_globus_via_web.rst": {
-      "bytes": 7799,
-      "sha256": "7daef2b1c66f6c38afd3d549c4119b55ae0b0cf53536b0673cc343e4a844b066"
+      "bytes": 7864,
+      "sha256": "94a3a5c948987782c6aa0bbcc60d7bf0934a00e8ad1f22d3b41fdb58f137f809"
     },
     "source/how_do_i_acknowledge_the_vsc_in_publications.rst": {
       "bytes": 1019,
@@ -2565,5 +2569,5 @@
       "sha256": "7a659282cded2a5a3d2a8fbdcba05427bfdbbcc31329f3c612f88d067a87ae4d"
     }
   },
-  "upstream_committed_at": "2026-12-14T13:22:29Z"
+  "upstream_committed_at": "2026-12-15T15:10:38Z"
 }
