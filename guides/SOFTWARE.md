@@ -35,6 +35,14 @@ For OpenMPI or Intel MPI, Score-P records profiles and traces, Scalasca
 analyses them and CubeGUI displays the results. Availability varies by
 toolchain. [Official MPI guidance](https://docs.vscentrum.be/compute/software/developing_software/mpi_for_distributed_programming.html)
 
+### STAR-CCM+
+
+Your group or department must provide the Siemens license. The STAR-CCM+
+module bundles its dependencies, including OpenMPI. Load the application
+module alone and choose a partition with InfiniBand for multi-node simulations.
+See the [official batch example](https://github.com/hpcleuven/VscDocumentation/blob/d2038323de6e6d3a95937038c00efedd004aa99e/source/compute/software/software_specific_guidelines/STAR-CCM+.rst)
+and check which versions are available on the target cluster.
+
 ## Python, virtual environments and conda
 
 Keep the interpreter and environment reproducible: record the module stack,

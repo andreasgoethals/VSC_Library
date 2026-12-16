@@ -2,6 +2,8 @@
 
 ## 2026-12-16
 
+- Documented Globus personal collections and transfer requirements. Added both Globus pages to storage review tracking. Clarified STAR-CCM+ licensing and bundled MPI.
+
 - Refreshed the official documentation snapshot to [d2038323de6e](https://github.com/hpcleuven/VscDocumentation/commit/d2038323de6e6d3a95937038c00efedd004aa99e) (upstream commit date 2026-12-15); recomputed source hashes and guide review flags.
 
 ## 2026-12-14

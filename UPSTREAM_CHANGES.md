@@ -16,19 +16,6 @@ certify cluster availability, local environments or applications.
 | [guides/ONDEMAND.md](<guides/ONDEMAND.md>) | Matches reviewed source |
 | [guides/OPERATIONS.md](<guides/OPERATIONS.md>) | Matches reviewed source |
 | [guides/SLURM.md](<guides/SLURM.md>) | Matches reviewed source |
-| [guides/SOFTWARE.md](<guides/SOFTWARE.md>) | REVIEW REQUIRED: 2 changed source files |
-| [guides/STORAGE.md](<guides/STORAGE.md>) | REVIEW REQUIRED: 1 changed source files |
+| [guides/SOFTWARE.md](<guides/SOFTWARE.md>) | Matches reviewed source |
+| [guides/STORAGE.md](<guides/STORAGE.md>) | Matches reviewed source |
 | [slurm templates/README.md](<slurm templates/README.md>) | Matches reviewed source |
-
-## guides/SOFTWARE.md
-
-[Compare with the reviewed revision](https://github.com/hpcleuven/VscDocumentation/compare/bd7d64f7e60d0126aedc2c950ade117e3341d102...d2038323de6e6d3a95937038c00efedd004aa99e).
-
-- [source/compute/software/software_specific_guidelines/STAR-CCM+.rst](https://github.com/hpcleuven/VscDocumentation/blob/d2038323de6e6d3a95937038c00efedd004aa99e/source/compute/software/software_specific_guidelines/STAR-CCM+.rst)
-- [source/compute/software/software_specific_guidelines/software_specific_guidelines.rst](https://github.com/hpcleuven/VscDocumentation/blob/d2038323de6e6d3a95937038c00efedd004aa99e/source/compute/software/software_specific_guidelines/software_specific_guidelines.rst)
-
-## guides/STORAGE.md
-
-[Compare with the reviewed revision](https://github.com/hpcleuven/VscDocumentation/compare/bd7d64f7e60d0126aedc2c950ade117e3341d102...d2038323de6e6d3a95937038c00efedd004aa99e).
-
-- [source/data/data_management_guidelines.rst](https://github.com/hpcleuven/VscDocumentation/blob/d2038323de6e6d3a95937038c00efedd004aa99e/source/data/data_management_guidelines.rst)

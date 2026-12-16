@@ -95,9 +95,15 @@ copies belong in a transfer allocation, for example the
 [transfer template](<../slurm templates/transfer.slurm>) on an interactive
 partition where both filesystems are visible.
 
-Globus is available for supported endpoints and large external transfers.
+For large external transfers, select the source and destination collections
+in Globus File Manager. For a folder on your own computer, create a personal
+collection with Globus Connect Personal. Keep the computer awake and the app
+running until the transfer finishes. You can close the browser and check
+Activity later. Review collection permissions and transfer encryption before
+moving sensitive data.
+
 For Lustre–GPFS volumes exceeding 1 TB, Leuven specifically recommends transfer
-jobs over Globus for performance. The best tool depends on the endpoints.
+jobs over Globus for performance.
 SCP/SFTP or the portal work for smaller transfers; do not assume a remote
 environment variable expands on the local PowerShell side.
 
@@ -118,6 +124,8 @@ renames. Deleting the item breaks the link. This
 client serves Tier-1 Data, separate from Leuven compute scratch.
 
 Sources: source/leuven/tier2_hardware/kuleuven_storage.rst,
+source/data/data_management_guidelines.rst, source/globus/collections.rst,
+source/globus/using_globus_via_web.rst,
 source/leuven/tier2_hardware/parallel_filesystems.rst,
 source/data/hpc_data_recovery.rst, source/data/hpc_data_recovery_leuven.rst,
 source/accounts/managing_disk_usage.rst, source/data/managing_storage_usage.rst,
