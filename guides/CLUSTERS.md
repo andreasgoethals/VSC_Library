@@ -1,12 +1,8 @@
 # Clusters and resource selection
 
-Read [UPSTREAM_CHANGES.md](../UPSTREAM_CHANGES.md) for source-review flags.
-The table reflects the reviewed source revision recorded in
-[sources.json](../sources.json), not a real-time inventory of available nodes.
-
-Choosing a cluster also selects a parallel filesystem. Stage active data on
-Lustre for wICE and on GPFS for Mindwell. A shared project allocation covers
-one cluster. [Storage and transfer](STORAGE.md)
+Choose hardware for the workload, then check [where its data must live](STORAGE.md#lustre-and-gpfs-are-different-compute-tiers).
+The tables below list Leuven limits from the [reviewed source](../UPSTREAM_CHANGES.md).
+Use [Sofia's partition table](SOFIA.md#h200-jobs) for Tier-1.
 
 ## Leuven CPU and GPU choices
 
@@ -25,14 +21,13 @@ one cluster. [Storage and transfer](STORAGE.md)
 | Mindwell | gpu_b200 | B200, 192 GiB GPU memory |
 | wICE / Mindwell | interactive | Small interactive development and visualization |
 
-Genius is retired from the current portal selection. The P100/V100 partitions
-are on wICE. Explicitly select the cluster when submitting a job.
+For old Genius scripts, select wICE for P100 and V100 jobs.
+Regular jobs generally have a 72-hour limit. Some partitions allow up to
+168 hours, including `gpu_p100_long` and `gpu_v100_long`. Confirm the exact
+name and time limit with [sinfo](SLURM.md#monitor-the-right-cluster).
 
-Regular compute/GPU walltime is generally at most 72 hours. Documented
-_long partitions permit up to 168 hours, including wICE P100/V100 long queues.
-Do not invent A100/H100/B200 _long names: inspect the actual source or sinfo.
-wICE gpu_a100_debug and gpu_p100_debug allow up to one hour. You can have only
-a single gpu_a100_debug job in the queue at any time.
+For short tests, `gpu_a100_debug` and `gpu_p100_debug` allow one hour.
+Only one `gpu_a100_debug` job per user can be queued at a time.
 
 The big-memory partitions are charged at higher per-core rates than regular
 Ice Lake/Granite Rapids cores; see [credits](OPERATIONS.md#credits).
@@ -49,6 +44,7 @@ or a B200 production job.
 |---|---:|---:|
 | wICE gpu_p100* | 9 | 45,000 |
 | wICE gpu_v100* | 4 | 84,000 |
+| wICE interactive | 8 | 60,000 |
 | wICE gpu_a100 / gpu | 18 | 126,000 |
 | wICE gpu_h100 | 16 | 187,200 |
 | Mindwell gpu_b200 | 24 | 194,400 |
@@ -68,20 +64,15 @@ Measure peak VRAM, peak host RAM, time spent preparing inputs and actual GPU
 utilization on a representative bounded task. A newer GPU does not fix a CPU
 data-loading bottleneck or a job waiting on storage.
 
-P100, V100, A100, H100 and B200 require compatible application binaries and
-CUDA kernels. In particular, software built before Blackwell support may
-not run on B200 simply because CUDA is visible. Test the exact application
-and required precision/operations. Driver changes do not upgrade a Python wheel.
+Check the [CUDA build and required kernels](SOFTWARE.md#cuda-drivers-and-application-kernels)
+on the target device before scaling, especially on Blackwell B200.
 
 Multi-GPU and multi-node runs need an explicitly distributed application.
-The source documents different interconnects; wICE H100 nodes use Ethernet
-rather than the same InfiniBand arrangement as other groups. Do not infer
-cross-node scaling from single-node results.
+wICE H100 nodes use Ethernet for inter-node traffic. Measure cross-node
+scaling separately from single-node throughput.
 
-Explicit host-memory requests combined with `--cpus-per-task` can also cause
-launcher failures under the current Leuven Slurm configuration. The examples
-use partition-default memory; see [the scheduler warning](SLURM.md#explicit-memory-and-cpu-requests)
-before changing their requests.
+See [Slurm memory requests](SLURM.md#explicit-memory-and-cpu-requests)
+before increasing the CPU or memory allocation.
 
 Sources: source/leuven/wice_quick_start.rst,
 source/leuven/mindwell_quick_start.rst,

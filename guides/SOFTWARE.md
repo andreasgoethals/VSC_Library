@@ -1,5 +1,10 @@
 # Software and reproducible environments
 
+For [Leuven and Sofia](STORAGE.md#leuven-and-sofia), pin the same source
+and dependencies. Rebuild the environment against each site's toolchain.
+Avoid copying virtual environments or reusing absolute Leuven paths on
+Sofia. Validate any staged container against the target GPU and driver.
+
 ## Modules and architecture
 
 Load the required modules inside each job, using the site's login-shell
@@ -7,15 +12,10 @@ initialization. Avoid automatically loading application modules or activating
 environments in .bashrc. The selected node architecture determines which
 module tree and compiled libraries are appropriate.
 
-Use module avail, module spider and module help to inspect availability.
-The OnDemand Module Browser is another index of centrally installed modules,
-not a complete list of packages inside every interpreter.
-
-VSC_ARCH_LOCAL, VSC_ARCH_SUFFIX and MODULEPATH describe the native architecture
-and module view. The reviewed Mindwell source distinguishes the CPU 2024a and
-GPU 2025a software stacks. Choose a module/environment from the actual target
-node's available toolchain; do not copy a hard-coded module version from an
-old project.
+Use `module avail`, `module spider` and `module help` on the target node.
+Check `VSC_ARCH_LOCAL`, `VSC_ARCH_SUFFIX` and `MODULEPATH` to identify its
+module tree. Mindwell's quick start distinguishes CPU and GPU software
+stacks. Check availability before reusing a version from another node.
 
 ### Using EESSI at KU Leuven / UHasselt
 
@@ -33,7 +33,7 @@ Choose tools built for the compiler and MPI stack used by the application.
 For OpenMPI, check whether the target toolchain offers `tmpi` or `mpigdb`.
 For OpenMPI or Intel MPI, Score-P records profiles and traces, Scalasca
 analyses them and CubeGUI displays the results. Availability varies by
-toolchain. [Official MPI guidance](https://docs.vscentrum.be/compute/software/developing_software/mpi_for_distributed_programming.html)
+toolchain. [Official MPI guidance](https://github.com/hpcleuven/VscDocumentation/blob/d2038323de6e6d3a95937038c00efedd004aa99e/source/compute/software/developing_software/mpi_for_distributed_programming.rst)
 
 ### STAR-CCM+
 
@@ -45,30 +45,18 @@ and check which versions are available on the target cluster.
 
 ## Python, virtual environments and conda
 
-Keep the interpreter and environment reproducible: record the module stack,
-environment path, Python version, package lock/specification and code revision
-in the project's own docs/VSC.md and run metadata.
+Record the module stack, interpreter path, Python version, dependency lock
+and code revision in the run metadata. A virtual environment can shadow
+conda. Check `sys.executable` inside the job. See the [template index](<../slurm templates/README.md#submission-contract>)
+for interpreter arguments and the project activation hook.
 
-An active virtualenv can shadow a newly activated conda environment. Always
-inspect the executable actually running the job. The templates require an
-explicit absolute interpreter path, rather than silently falling back to
-system Python. That still requires an environment built with compatible
-libraries and architecture.
+For conda, VSC recommends the centrally installed Miniforge3 module.
+Its base environment is shared and uses conda-forge by default. Load the
+module and source its `conda.sh` in the session that needs it. On Leuven,
+configure storage once, checking which scratch filesystem is selected.
 
-If module loading or activation is needed, place it in the consuming project's
-scripts/vsc_environment.sh. The template's helper sources that file before
-checking the requested interpreter. Do not put a different project's settings
-inside this library.
-
-For conda, the official recommendation, barring special requirements, is a
-centrally installed Miniforge3 module (for example Miniforge3/25.3.0-3): its
-base is shared, cannot be modified and by default uses only the conda-forge
-channel. Load it and source its conda.sh rather than running conda init bash,
-which would enable conda in every shell. Configure, once, environments in
-VSC_DATA and the package cache in VSC_SCRATCH instead of the HOME defaults:
-
-    conda config --append envs_dirs $VSC_DATA/conda_envs
-    conda config --append pkgs_dirs $VSC_SCRATCH/conda_pkgs
+    conda config --append envs_dirs "$VSC_DATA/conda_envs"
+    conda config --append pkgs_dirs "$VSC_SCRATCH/conda_pkgs"
 
 Conda packages generally cannot be combined with software modules.
 
@@ -110,14 +98,11 @@ nested OpenMP parallelism. Choose data-loader workers with the same CPU budget
 in mind. An array of jobs each spawning a machine-sized thread pool can
 oversubscribe the allocated cores.
 
-Keep Hugging Face, PyTorch, Triton, CUDA and pip caches outside the small HOME
-quota. The helper creates per-job temporary caches on node-local
-VSC_SCRATCH_NODE, which is removed when the job ends, falling back to native
-VSC_SCRATCH, where finished jobs' cache directories remain until removed.
-Those caches are disposable. For single-node torchrun, the multi-GPU template
-divides the allocated CPUs between the per-GPU workers' thread limits. Stage needed model files separately; do not rely
-on an empty cache being able to download during the job. Persistent environments
-and irreplaceable model assets need project-defined durable locations.
+The Leuven helper puts Hugging Face, PyTorch, Triton, CUDA and pip caches
+on writable node-local scratch when available. It falls back to native
+`$VSC_SCRATCH`, where cache directories remain until cleanup. Stage model
+files separately so jobs can start with an empty cache. For single-node
+`torchrun`, the multi-GPU template divides the CPU budget among GPU workers.
 
 Profile CPU parsing, tokenization, data loading and filesystem waits when a
 GPU is idle. More GPUs do not accelerate those stages automatically.
@@ -134,10 +119,10 @@ software. Essentials from the official source:
 
       export APPTAINER_CACHEDIR=/tmp/$USER/apptainer_cachedir
       export APPTAINER_TMPDIR=/tmp/$USER/apptainer_tmpdir
-      mkdir -p $APPTAINER_TMPDIR
+      mkdir -p "$APPTAINER_TMPDIR"
 
 - Build and run on a compute node with enough RAM; store the large images
-  where you have quota, for example VSC_DATA.
+  where you have quota, for example `$VSC_DATA` at Leuven.
 - apptainer pull NAME.sif docker://IMAGE:TAG converts a registry image; prefer
   verified publishers and know what an image contains.
 - apptainer exec, run and shell execute a command, the runscript or a shell.
@@ -158,12 +143,10 @@ Record image hashes and bind only the required paths. Containers do not bypass
 Slurm allocations or storage rules, and MPI inside a container needs an MPI
 library compatible with the host.
 
-For MPI, Leuven recommends the MPI implementation's launcher, typically mpirun.
+For MPI, Leuven recommends the MPI implementation’s launcher, typically `mpirun`.
 The reviewed Slurm installation lacks PMI support, so an MPI program launched
 through srun can hang. Follow the current site-specific guidance.
-The 29 October 2026 source also warns that explicit memory combined with
-`--cpus-per-task` can make CPU allocation variables disagree and fail `srun`
-or `mpirun`. See [the resource-request workaround](SLURM.md#explicit-memory-and-cpu-requests).
+For launcher errors, see [CPU and memory requests](SLURM.md#explicit-memory-and-cpu-requests).
 Single-node torchrun has a separate template; a multi-node PyTorch program
 needs its own tested launch/rendezvous and network setup.
 

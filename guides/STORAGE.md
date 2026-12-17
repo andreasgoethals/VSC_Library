@@ -1,6 +1,47 @@
 # Storage, staging and transfer
 
+## Leuven and Sofia
+
+**Leuven project storage holds the authoritative research files.** Use Sofia
+project scratch for the subset needed by an approved Tier-1 run. This is the
+library's workflow for projects using both sites. Keep independent backups
+of irreplaceable files because neither project filesystem provides one.
+
+Keep **one folder per research project** under each allocation. Preserve the
+project's existing relative paths. For example, the same input can live at
+`GROUP/PROJECT/data/VERSION/` in Leuven and `GRANT/PROJECT/data/VERSION/`
+on Sofia. Only create a Sofia folder when the project needs it. See
+[collection paths and a PowerShell preview](SOFIA.md#globus-between-sites).
+
+| What | How to keep the two sites consistent |
+|---|---|
+| Code and configuration | Check out the same Git commit and submodule pins on each site. Record any run-specific settings. |
+| Inputs and starting checkpoints | Copy selected, versioned files from Leuven to Sofia. Freeze them for the run. |
+| Software and caches | Build each environment on its target cluster. Stage only validated images or necessary cache files. |
+| New outputs and checkpoints | Give each run a unique ID and a single writer. Return completed files from Sofia to a fresh run directory in Leuven. |
+
+1. **Before staging**, check data permissions, source version, file count,
+   bytes, available space and room for outputs. Exclude live databases,
+   locks, temporary files, snapshots and unrelated runs.
+2. **Before compute**, wait for the transfer to succeed. Check the destination
+   against the input manifest. Record the Git revision, input hashes, transfer
+   task ID and run ID. Use distinct run IDs for concurrent work on both tiers.
+3. **During long runs**, return closed, immutable checkpoint generations
+   periodically. Resume only from a complete, verified generation. Never
+   copy a checkpoint while it is being written.
+4. **After the run**, return results, required checkpoints, logs and run
+   metadata. Verify counts, sizes and checksums against the run manifest,
+   then register the verified Leuven copy as authoritative. Keep conflicting
+   versions separate for review. Retain the source until recovery is verified.
+
+Use explicit one-way transfers for each step. A two-way mirror or deletion
+propagation could destroy a good copy. Plan the final return before
+[Sofia grant expiry](SOFIA.md#storage-and-expiry).
+
 ## Choose storage by lifetime and I/O
+
+The following quotas and cleanup rules apply to Leuven. For Tier-1,
+check [Sofia storage and expiry](SOFIA.md#storage-and-expiry).
 
 | Variable / tier | Default Leuven quota | Intended role | Protection |
 |---|---:|---|---|
@@ -8,7 +49,7 @@
 | VSC_DATA | 75 GiB | Persistent modest-I/O files, code and compact logs | Backup and snapshots |
 | VSC_SCRATCH | 500 GiB | Active compute working files | No backup; 30-day unused-file cleanup |
 | VSC_SCRATCH_NODE | 200 GiB on P100/V100, 600 GiB on other listed Leuven nodes | Job-local temporary data | Removed when the job ends |
-| Group project storage | By request, per cluster | Shared active data on Lustre or GPFS | No backup. The team manages retention |
+| Group project storage | By request, per cluster | Shared active data on Lustre or GPFS | Team-managed retention, no backup |
 
 The HOME/DATA defaults apply to Leuven/Hasselt accounts; other home institutes
 can have different quotas. Check both space and inode usage. A directory full
@@ -65,63 +106,37 @@ Do not build a GPU job that depends on reading its environment from GPFS.
 
 ## Staging without losing work
 
-1. Keep the authoritative inputs/checkpoints on approved persistent storage.
-2. Stage the required working set to the native filesystem.
-3. Verify sizes and, where useful, checksums before starting compute.
-4. Give concurrent jobs separate temporary/cache locations; protect any shared
-   result writer with a suitable lock or one-writer ownership.
-5. Save durable results and checkpoints to their agreed permanent location.
-6. Inspect the successful transfer before removing any source; these examples
-   intentionally do not delete user data.
+For Leuven scratch, use `cp` without `-a` for an initial local copy.
+Moving a file or preserving old access times can make it eligible for
+immediate cleanup. Keep durable copies of valuable data elsewhere.
 
-Scratch cleanup follows access-time policy. A move or timestamp-preserving
-transfer can leave old timestamps on newly staged files. The official advice
-for initial scratch copies is cp without -a. The transfer template likewise
-does not preserve timestamps. Instead, a rerun skips files that already exist
-under their final name, so it never updates or overwrites a destination file;
-use a fresh destination when the source has changed. Do not use periodic touching as a substitute
-for moving inactive valuable data to appropriate storage.
-
-Node-local scratch disappears after the allocation. Copying only during normal
-exit is insufficient protection against a killed job or failed node; checkpoint
-periodically to durable storage. Tar archives, SQLite databases and other
-consolidated formats can reduce small-file load, but require a suitable
-application format and concurrency contract.
+Node-local scratch disappears when the allocation ends. Give concurrent
+tasks separate temporary paths. Save [checkpoints](SLURM.md#checkpoints-and-walltime)
+periodically to shared storage so an interrupted job can recover.
 
 ## Transfers
 
-Use login nodes only for transfers taking a few minutes. Longer Lustre/GPFS
-copies belong in a transfer allocation, for example the
-[transfer template](<../slurm templates/transfer.slurm>) on an interactive
-partition where both filesystems are visible.
+| Route | Method |
+|---|---|
+| Leuven GPFS ↔ Sofia project scratch | Use [managed Globus collections](SOFIA.md#globus-between-sites) and the [return procedure](#leuven-and-sofia). |
+| Leuven Lustre ↔ GPFS | For copies over a few minutes, use a [transfer allocation](<../slurm templates/README.md#transfer-and-interactive-helpers>) with both filesystems visible. Leuven recommends transfer jobs over Globus for volumes above 1 TB on this route. |
+| Personal computer ↔ VSC | Use the portal or SCP/SFTP for small files. For large transfers, use Globus Connect Personal and keep the computer awake with the app running. |
 
-For large external transfers, select the source and destination collections
-in Globus File Manager. For a folder on your own computer, create a personal
-collection with Globus Connect Personal. Keep the computer awake and the app
-running until the transfer finishes. You can close the browser and check
-Activity later. Review collection permissions and transfer encryption before
-moving sensitive data.
-
-For Lustre–GPFS volumes exceeding 1 TB, Leuven specifically recommends transfer
-jobs over Globus for performance.
-SCP/SFTP or the portal work for smaller transfers; do not assume a remote
-environment variable expands on the local PowerShell side.
-
-Compare manifests before replacing a populated dataset/cache. Never run a
-recursive cleanup against a computed storage root without checking its exact
-resolved path and ownership.
+Check permissions and encryption requirements before moving sensitive data.
+In Globus File Manager, track progress in **Activity** after closing the
+transfer tab. Verify the destination before retiring any source.
 
 ## Desktop access to Tier-1 Data
 
-The official Tier-1 Data client list now includes ownCloud desktop. On Windows
+Tier-1 Data is a separate service from Sofia compute scratch. Its ownCloud
+desktop client supports Windows, macOS and Linux. On Windows
 it can use virtual files and download content on demand. The documented macOS
 and Linux client downloads the selected tree, so select a small collection
 and check local disk space first. Check sync status before freeing local space
 and avoid concurrent edits to the same file. Use ManGO for metadata and
 permissions, and a supported bulk-transfer client for large datasets.
 A ManGO persistent URL follows an object or collection across moves and
-renames. Deleting the item breaks the link. This
-client serves Tier-1 Data, separate from Leuven compute scratch.
+renames. Deleting the item breaks the link.
 
 Sources: source/leuven/tier2_hardware/kuleuven_storage.rst,
 source/data/data_management_guidelines.rst, source/globus/collections.rst,

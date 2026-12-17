@@ -1,8 +1,9 @@
 # Slurm templates
 
-All examples and the shared environment helper live directly in this folder.
-They are starting points; offline syntax checks do not validate an application
-or reserve any resources.
+These are **Leuven Tier-2 templates**. For [Sofia H200 jobs](../guides/SOFIA.md#h200-jobs)
+use a project-owned script with Sofia's resource rules. The transfer template
+handles locally visible filesystems. Use [Globus](../guides/SOFIA.md#globus-between-sites)
+for transfers between Leuven and Sofia.
 
 ## Submission contract
 
@@ -16,32 +17,22 @@ All remaining arguments go to Python, except checkpoint.slurm, which first
 consumes an explicit maximum automatic restart count.
 The application can be a script or a module selected with -m.
 Override REPLACE_ME with your authorized account at submission.
-Adapt memory, CPUs, GPUs and time to a measured workload.
+Adapt the CPU, GPU and time requests to a measured workload.
 
     sbatch --account=YOUR_ACCOUNT "vsc-library/slurm templates/cpu.slurm" "$PWD" /absolute/path/to/python -m your_package.prepare
     sbatch --account=YOUR_ACCOUNT "vsc-library/slurm templates/gpu_debug.slurm" "$PWD" /absolute/path/to/python -m your_package.gpu_preflight
 
-The explicit interpreter avoids accidentally using another activated
-environment. If that environment needs module loading or activation, put it in
-the parent's scripts/vsc_environment.sh; the helper sources it before launch,
-with nounset relaxed only while the hook runs. Stage model weights and datasets
-before submitting. The helper's per-job caches start empty and are disposable.
-They go to node-local VSC_SCRATCH_NODE when it is available, which is removed
-when the job ends. Otherwise they fall back to VSC_SCRATCH/vsc-library-cache,
-where finished jobs' cache directories remain until you remove them or the
-scratch cleanup does; the log prints the cache path.
+If the interpreter needs modules or activation, supply
+`scripts/vsc_environment.sh` in the project. The helper temporarily relaxes
+`nounset` while sourcing it. See [software setup](../guides/SOFTWARE.md)
+for thread limits, temporary caches and staging model files.
 
-Logs are named slurm-JOBNAME-JOBID; the array template uses
-slurm-JOBNAME-ARRAYJOBID_TASKID.
-
-## Memory requests
-
-These examples request CPUs and rely on partition-default host memory. The
-29 October 2026 Leuven documentation warns that explicit memory together with
-`--cpus-per-task` can produce inconsistent Slurm CPU variables and fail launches.
-Do not add `--mem` or `--mem-per-cpu` at submission without first removing
-`--cpus-per-task` in a project-owned copy. Check the allocated memory and CPU
-budget; see [the scheduler warning and alternatives](../guides/SLURM.md#explicit-memory-and-cpu-requests).
+The templates use partition-default memory. Read the
+[Leuven CPU and memory rules](../guides/SLURM.md#explicit-memory-and-cpu-requests)
+before altering a request. The initial logs use `slurm-%x-%j.out` and
+`slurm-%x-%j.err` in the submission directory. Arrays use `%A_%a` in
+place of `%j`. Check [submission rules](../guides/SLURM.md#describe-the-workload-explicitly)
+before changing log paths.
 
 ## Available files
 
@@ -66,22 +57,23 @@ Array applications read SLURM_ARRAY_TASK_ID to select work and unique output
 locations. The script does not silently append an application-specific flag.
 Customize the array range and concurrency limit when submitting.
 
-The transfer script takes two absolute directories instead of Python arguments:
+## Transfer and interactive helpers
+
+The transfer script accepts two absolute directories visible to its wICE
+interactive allocation.
 
     sbatch --account=YOUR_ACCOUNT "vsc-library/slurm templates/transfer.slurm" /absolute/source /absolute/destination
 
-It copies contents and does not delete source or destination files. It does
-not preserve timestamps, because the Leuven scratch cleanup can treat staged
-files with old preserved timestamps as inactive. A rerun therefore skips every
-file already present under its final name and never updates or overwrites one;
-use a fresh destination when the source changed. Interrupted files are held in
-a .rsync-partial directory rather than appearing complete. Symlinks within the
-source tree are kept as links; links pointing outside it are copied as the
-files they reference. It does not prove that the copies are complete enough
-for your application; verify inputs before compute.
-Do not copy a live database as though it were an immutable completed artifact.
+The script copies directory contents without preserving timestamps. It
+keeps partial files in `.rsync-partial` and skips existing destination files
+even if their contents differ. Retry an interrupted copy with the same
+source version. Use a fresh destination for changed inputs. Check links
+first. Relative links inside the source tree stay links, while unsafe links
+can copy their targets from outside the tree. Verify the destination
+against the source manifest. See [scratch lifetime](../guides/STORAGE.md#staging-without-losing-work).
 
-Run the interactive helper from a login shell:
+For an interactive shell, run the following command on a Leuven login node.
+Replace `wice` with `mindwell` for Mindwell.
 
     bash "vsc-library/slurm templates/interactive.sh" YOUR_ACCOUNT wice
 
@@ -105,12 +97,5 @@ Logs are opened in append mode, so each restart adds to the same job log.
 Adapt the default CPU resources to a GPU allocation only when the application
 and resume contract have been tested.
 
-The initial log names are literal paths in the submission directory. If you
-move them to a directory, create it before sbatch. Do not use ordinary shell
-variables in SBATCH directives. Do not locate helper files relative to the
-spooled batch-script path.
-
-Read [Slurm guidance](../guides/SLURM.md), [storage](../guides/STORAGE.md),
-[software](../guides/SOFTWARE.md) and [credits](../guides/OPERATIONS.md).
 Project-specific modifications belong in parent scripts and docs/VSC.md;
 do not edit these shared files from a submodule checkout.

@@ -16,6 +16,7 @@ certify cluster availability, local environments or applications.
 | [guides/ONDEMAND.md](<guides/ONDEMAND.md>) | Matches reviewed source |
 | [guides/OPERATIONS.md](<guides/OPERATIONS.md>) | Matches reviewed source |
 | [guides/SLURM.md](<guides/SLURM.md>) | Matches reviewed source |
+| [guides/SOFIA.md](<guides/SOFIA.md>) | Matches reviewed source |
 | [guides/SOFTWARE.md](<guides/SOFTWARE.md>) | Matches reviewed source |
 | [guides/STORAGE.md](<guides/STORAGE.md>) | Matches reviewed source |
 | [slurm templates/README.md](<slurm templates/README.md>) | Matches reviewed source |

@@ -1,5 +1,9 @@
 # Slurm submission, monitoring and resume
 
+The commands and memory workarounds below target Leuven Tier-2.
+For [Sofia H200 jobs](SOFIA.md#h200-jobs), use the grant account and
+Sofia scheduler. Explicit memory requests are rejected there.
+
 ## Describe the workload explicitly
 
 Use one task with several CPUs for an ordinary threaded Python process.
@@ -11,14 +15,9 @@ At Leuven, explicitly select the cluster even though the login-node default
 for queries is wICE. Use an authorized credit account, real partition,
 measured memory and a realistic walltime. Start a small pilot before a large grid.
 
-Examples, to adapt in a consuming repository:
-
-    sbatch --account=YOUR_ACCOUNT --clusters=wice "vsc-library/slurm templates/cpu.slurm" "$PWD" /absolute/path/to/python -m your_package.prepare
-    sbatch --account=YOUR_ACCOUNT --clusters=mindwell "vsc-library/slurm templates/gpu_b200.slurm" "$PWD" /absolute/path/to/python -m your_package.train
-
-Submit from the consuming repository root. The examples use a vsc-library
-mountpoint and read any project environment hook from scripts/vsc_environment.sh.
-No account or interpreter is supplied automatically by the library.
+Use the [template index](<../slurm templates/README.md>) for submission
+commands, arguments and log names. For a cost estimate, prefix the planned
+submission with [sam-quote](OPERATIONS.md#cost-formula).
 
 SBATCH directives are parsed before the Bash body. They do not expand ordinary
 shell variables. Templates use simple relative log names in the submission
@@ -34,24 +33,18 @@ submission environment is deliberate and checked.
 
 ## Explicit memory and CPU requests
 
-The official Leuven scheduler documentation updated on 29 October 2026 warns
-that combining an explicit memory request with `--cpus-per-task` can leave
+Combining an explicit memory request with `--cpus-per-task` can leave
 `SLURM_CPUS_PER_TASK` and `SLURM_TRES_PER_TASK` inconsistent when memory causes
-Slurm to allocate extra cores. `srun` and `mpirun` then fail. Its documented
-workaround is to omit `--cpus-per-task` when explicitly requesting memory.
+Slurm to allocate extra cores. `srun` and `mpirun` can then fail.
 
-The supplied templates retain their CPU requests and use partition-default
-memory, with no explicit `--mem` or `--mem-per-cpu`. Inspect the partition's
-`DefMemPerCPU`/limits and the allocated memory before choosing a workload;
-the old templates' fixed memory amounts are no longer requested. Increase the
-CPU request to obtain more memory at the partition default, respecting GPU/core
-limits, and estimate the resulting cost with `sam-quote`.
+The Leuven templates set `--cpus-per-task` and use the partition's default
+memory. Check `DefMemPerCPU` and the [per-GPU limits](CLUSTERS.md#cpu-resources-per-allocated-gpu).
+If more RAM is needed, request additional cores within those limits and
+recheck the cost.
 
-If your project needs explicit memory, remove the template's `--cpus-per-task`
-directive first and verify the resulting CPU allocation and thread budget.
-Do not add a command-line memory override to these unchanged templates.
-An omitted CPU setting also changes how the environment helper chooses its
-thread count; inspect the job's allocation before selecting workers.
+For explicit memory, use a project-owned script and remove
+`--cpus-per-task` first. Check the resulting CPU allocation and thread count.
+Adding a memory override to an unchanged template risks the mismatch above.
 
 ## Monitor the right cluster
 
@@ -100,16 +93,10 @@ periodically, using atomic replacement and a manifest/pointer written last.
 Resume only from a complete compatible checkpoint. Verify completed outputs
 before repeating expensive work.
 
-A Slurm signal is a notification, not a checkpoint implementation. The
-checkpoint template forwards USR1 to a background Python process. The
-application must handle it, save a durable checkpoint and exit with its
-documented checkpoint status. Only that confirmed status permits a requeue.
-An application without this handler will not become resumable by copying a
-shell template.
-
-The template requires explicit opt-in to automatic requeue and a restart
-limit. Requeue policy is site-dependent and every resumed allocation can
-consume credits. A normal application failure must remain a failure.
+The [checkpoint wrapper](<../slurm templates/README.md#checkpoint-contract>)
+forwards a signal to the application. The application must save and validate
+its own state. Distinguish wrapper-requested restarts from Slurm's system
+requeues when choosing the restart limit. Budget for each new allocation.
 
 ## Efficiency and evidence
 

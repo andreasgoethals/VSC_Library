@@ -9,9 +9,12 @@ formatting or generated files there. Its parent repository owns docs/VSC.md.
 ## Scope and sources
 
 This is a project-neutral HPC knowledge base and template collection. Focus the
-guides on KU Leuven / UHasselt wICE, Mindwell and KU Leuven Open OnDemand.
+guides on KU Leuven / UHasselt wICE, Mindwell, KU Leuven Open OnDemand and Tier-1 Sofia.
 The generated snapshot also retains other VSC sites and historical material;
-never mix their rules with current Leuven policy.
+distinguish Leuven and Sofia policy from the library's cross-site workflow.
+Keep storage ownership in guides/STORAGE.md, the Sofia procedure in
+guides/SOFIA.md and the Leuven script interface in slurm templates/README.md.
+Use links when another guide already owns a procedure.
 
 Read README.md, SOURCES.md, UPSTREAM_CHANGES.md and the relevant guide first.
 Verify operational claims from the exact official source revision and use
@@ -31,7 +34,7 @@ without current evidence. Prefer source paths and RST labels over dump lines.
   under slurm templates/. Do not create empty folders or duplicate guides.
 - Project-specific choices belong in the consuming project's docs/VSC.md.
   There is no exception for a PROJECT_SPECIFIC file inside this library.
-- Templates must use Linux Bash with LF endings, an explicit cluster,
+- Leuven batch templates must use Linux Bash with LF endings, an explicit cluster,
   partition, account placeholder, walltime and resource request. Quote paths.
   Do not depend on variable expansion in SBATCH directives or the script's
   spool-directory location. Modules/environment hooks belong to the consumer.

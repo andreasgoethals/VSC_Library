@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-17
+
+- Reorganized the guide index and separated access, storage ownership, job
+  policy, template usage and project integration. Verified the full source
+  snapshot against upstream `d2038323de6e`.
+- Added both Leuven quick starts to the credit guide’s source review checks.
+- Added the Tier-1 Sofia guide and source review tracking for access, H200
+  jobs, scratch retention and Globus. Marked the Slurm templates as Leuven-only.
+- Documented Leuven as authoritative storage, matching project folders,
+  selective transfers and verified returns of checkpoints and results.
+
 ## 2026-12-16
 
 - Documented Globus personal collections and transfer requirements. Added both Globus pages to storage review tracking. Clarified STAR-CCM+ licensing and bundled MPI.

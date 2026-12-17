@@ -1,24 +1,25 @@
 # Sources and provenance
 
-## Primary offline source
+## Find an official instruction
 
 [hpcleuven/VscDocumentation](https://github.com/hpcleuven/VscDocumentation)
-is the official source repository behind
-[VSC documentation](https://docs.vscentrum.be/). The tracked master branch is
-scraped into [VSC Repository.txt](<VSC Repository.txt>). The exact commit,
-commit date and per-file SHA-256 hashes are in [sources.json](sources.json).
-The upstream [GPL-3.0 license](LICENSE) is preserved verbatim.
+publishes the source behind [docs.vscentrum.be](https://docs.vscentrum.be/).
+The library tracks its master branch and retains its [GPL-3.0 license](LICENSE).
 
-The scrape retains all text, including documentation-build configuration,
-source code examples, other sites and old hardware pages. Binary assets are
-listed in the manifest with their source path, size and hash; use the official
-repository at the recorded commit to retrieve one. Nothing is installed or run
-from the source repository.
+1. Search [the offline snapshot](<VSC Repository.txt>) for `FILE: ` followed
+   by the path cited in a guide, or search for the original RST label.
+2. Use [sources.json](sources.json) to identify the exact upstream commit,
+   date, file hashes and snapshot hash. For a permanent citation, link to
+   the source path at that commit. Line numbers in the combined file move.
+3. Check [the review report](UPSTREAM_CHANGES.md) for changed, added or
+   removed files that affect a guide. [Review metadata](guides/reviewed_sources.json)
+   records the source patterns and hashes used for each comparison.
 
-The five existing PDFs are two legacy NX guides and three UGent Tier-1
-presentations from 2021–2023. Spreadsheets are mostly old node maps, with a
-wICE map as well. These do not form a separate current Leuven reference corpus.
-The guides link authoritative references where they are useful.
+The snapshot preserves upstream text, including historical pages, examples,
+build files and other VSC sites. Apply the rules of the target site.
+Images, spreadsheets and PDFs appear in the asset inventory. Retrieve the
+original file at the recorded commit to inspect it. The refresh reads source
+as data and rejects missing core files and unexpected large reductions.
 
 ## Current operational sources
 
@@ -33,34 +34,28 @@ The guides link authoritative references where they are useful.
 | File-system selection | [Parallel filesystems](https://docs.vscentrum.be/leuven/tier2_hardware/parallel_filesystems.html) |
 | Browser access | [Web portal documentation](https://docs.vscentrum.be/compute/portal/index.html) |
 | Leuven browser service | [KU Leuven OnDemand](https://ondemand.hpc.kuleuven.be/) |
-| Service incidents | [Leuven live status](https://status.vscentrum.be/tier2_leuven.html) |
+| Tier-1 compute and retention | [Sofia at VUB](https://docs.vscentrum.be/brussel/tier1_sofia.html) · [VSC Hub](https://hub.vscentrum.be/) |
+| Inter-site transfer | [VSC collections](https://docs.vscentrum.be/globus/collections.html) · [CLI](https://docs.vscentrum.be/globus/cli.html) · [Python SDK](https://docs.vscentrum.be/globus/python_sdk.html) |
+| Transfer options and timing | [Globus transfer](https://docs.globus.org/cli/reference/transfer/) · [Task details](https://docs.globus.org/cli/reference/task_show/) · [Effective transfer rate](https://docs.globus.org/faq/transfer-sharing/) |
+| Service incidents | [Leuven](https://status.vscentrum.be/tier2_leuven.html) · [Tier-1](https://status.vscentrum.be/tier1_compute.html) |
 | Scheduler command semantics | [Slurm manuals](https://slurm.schedmd.com/documentation.html) |
 
-Service status is deliberately not a permanent availability claim in the guides.
-The status page observed on 20 October 2026 reported urgent Tier-2 maintenance
-starting 19 October, with login access closed and new jobs held. Consult the
-live page for its subsequent state.
+Check the relevant live page for current incidents. Compute, login, portal
+and transfer services can have different availability.
 
-The explanation of the 1 October 2026 OnDemand release also uses the banner
-quoted by the owner in this chat: credit dashboard, Help-menu support tickets,
-Module Browser, removal of Genius, driver refresh and the P100/V100 migration.
-This private-portal notice is identified as owner-provided evidence; the public
-repository scrape does not claim to contain every authenticated portal notice.
+## Evidence and scope
 
-## Project-derived patterns
+The Leuven portal announcement of 1 October 2026 described its credit
+dashboard, support form, module index and removal of Genius. It was an
+authenticated notice supplied by a user. Current partition and storage
+rules come from the public site documentation.
 
-The initial template design inspected the local research projects TabPFNCredit,
-CreditPFN, CreditICL and JEVPFN, the generic project template, the older
-TabPFNCredit-APA25 scripts and Readiness-To-Train. The last project had no Slurm
-job scripts in the inspected checkout.
-
-Reusable lessons include explicit cluster selection, choosing native Lustre
-or GPFS storage, arrays with concurrency limits, explicit interpreter selection,
-bounded numerical-library threads, cache placement outside HOME, application
-preflight, resumable outputs, signals and transfer-before-compute workflows.
-Project scripts are examples of usage, not authorities on current site policy.
-They can retain historical Genius paths or outdated backup assumptions.
-No project-specific account, group directory, dataset or checkpoint is copied here.
+The [cross-site workflow](guides/STORAGE.md#leuven-and-sofia) and the
+[Leuven templates](<slurm templates/README.md>) are library recommendations
+drawn from research projects. VSC sets the actual access, allocation and
+retention rules. The Globus path examples reflect read-only collection
+checks on 17 December 2026. A successful listing establishes read access
+only. Check permissions and directory spelling for each grant.
 
 ## GitHub automation references
 

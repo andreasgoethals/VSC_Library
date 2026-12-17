@@ -132,16 +132,20 @@
       "patterns": [
         "source/leuven/credits.rst",
         "source/leuven/slurm_accounting.rst",
+        "source/leuven/wice_quick_start.rst",
+        "source/leuven/mindwell_quick_start.rst",
         "source/leuven/slurm_specifics.rst",
         "source/accounts/managing_disk_usage.rst"
       ],
-      "review_note": "Reviewed bc86b66d source/leuven/slurm_specifics.rst: new explicit-memory/cpus-per-task launcher mismatch warning and inline-code formatting. Templates now use partition-default memory with their CPU requests; six guide/template references explain the workaround and allocation checks. Globus guest-collection consent addition does not change the reviewed Leuven workflows.",
-      "reviewed_commit": "bc86b66d0530847caf2a3fa7187808e01d0b624b",
+      "review_note": "Compared the Leuven account tools, published billing weights and worked example with the credit guide. Both quick starts confirm the dedicated interactive partitions are free.",
+      "reviewed_commit": "d2038323de6e6d3a95937038c00efedd004aa99e",
       "reviewed_hashes": {
         "source/accounts/managing_disk_usage.rst": "f02ea7a8430976bfafa1b9077009b9d928335e6c4af1f1651ef101203cfb69d4",
         "source/leuven/credits.rst": "c59061ea2d6f9266f30f5891556a282aa23031544ba2a8e70519dbde68a4b074",
+        "source/leuven/mindwell_quick_start.rst": "504c6105148fb3f3eb211cfa3169f3ea626d007c98ecf86eb5d308d5066d9268",
         "source/leuven/slurm_accounting.rst": "3e5b28c8a98ca1df73a6c3912a9e0290a7a1a9f47cf4ecfb9b41b4da4c31d576",
-        "source/leuven/slurm_specifics.rst": "cafb5e40bff524aabbf44ccf79f3eae598ed8d35417228171117bca5163e78f7"
+        "source/leuven/slurm_specifics.rst": "cafb5e40bff524aabbf44ccf79f3eae598ed8d35417228171117bca5163e78f7",
+        "source/leuven/wice_quick_start.rst": "49adc611642d924ee00e730e563adbafb5e4d752619b0623d72545272068522a"
       }
     },
     "guides/SLURM.md": {
@@ -179,6 +183,22 @@
         "source/leuven/mindwell_quick_start.rst": "504c6105148fb3f3eb211cfa3169f3ea626d007c98ecf86eb5d308d5066d9268",
         "source/leuven/slurm_specifics.rst": "cafb5e40bff524aabbf44ccf79f3eae598ed8d35417228171117bca5163e78f7",
         "source/leuven/wice_quick_start.rst": "49adc611642d924ee00e730e563adbafb5e4d752619b0623d72545272068522a"
+      }
+    },
+    "guides/SOFIA.md": {
+      "patterns": [
+        "source/brussel/tier1_sofia.rst",
+        "source/globus/collections.rst",
+        "source/globus/cli.rst",
+        "source/globus/python_sdk.rst"
+      ],
+      "review_note": "Reviewed Sofia access, hardware, scheduling and retention plus the VSC Globus collections, CLI and Python SDK. Checked the collection paths and separated the local working convention from site policy.",
+      "reviewed_commit": "d2038323de6e6d3a95937038c00efedd004aa99e",
+      "reviewed_hashes": {
+        "source/brussel/tier1_sofia.rst": "8ee8973a648a15edf228dd2e167fea6e5ff2929ec44b7177c8da8e81e396f47b",
+        "source/globus/cli.rst": "d20d9338568ce003e6e1b665fe6bd83fc4bc946bde7df47106f7c8d0ea77c0c0",
+        "source/globus/collections.rst": "a9ae06946b5b4ea0993ea575534f32eb05fffa4066929fc1c27b121b3df4b9c1",
+        "source/globus/python_sdk.rst": "bcbb0504fcb0c0b2d5114dd99f52113f02f483b52cf2fc9c547fe8b17e83419a"
       }
     },
     "guides/SOFTWARE.md": {
