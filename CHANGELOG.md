@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-19
+
+- Refreshed the official documentation snapshot to [e0c81443a37f](https://github.com/hpcleuven/VscDocumentation/commit/e0c81443a37f372fc64edcc323477023d62a059b) (upstream commit date 2026-12-18); recomputed source hashes and guide review flags.
+
 ## 2026-12-17
 
 - Reorganized the guide index and separated access, storage ownership, job

@@ -1,6 +1,6 @@
 {
   "branch": "master",
-  "commit": "d2038323de6e6d3a95937038c00efedd004aa99e",
+  "commit": "e0c81443a37f372fc64edcc323477023d62a059b",
   "excluded_assets": {
     "images/cluster_view.odg": {
       "bytes": 44660,
@@ -1286,7 +1286,7 @@
   "repository": "https://github.com/hpcleuven/VscDocumentation",
   "schema_version": 1,
   "snapshot": "VSC Repository.txt",
-  "snapshot_sha256": "1674ee6c48c09553b987435a723f204135660a1f7414c71c33ecb5709a8a1ad3",
+  "snapshot_sha256": "b0099b75ca025ac7c0c3a27b2be11cc12553a46db78240ba58fc632047d5b5b2",
   "text_files": {
     ".github/workflows/main.yml": {
       "bytes": 338,
@@ -1465,8 +1465,8 @@
       "sha256": "8a30ba0a83faea816c16954470eee02a132188f4eda275521ad69cd7820ced3e"
     },
     "source/accounts/mfa_login_smallstep.rst": {
-      "bytes": 2992,
-      "sha256": "35159df2dae359bf35e621b8df4484e1746fff0821f1b143fcb9e7ce91bf37c7"
+      "bytes": 2936,
+      "sha256": "6a320f4c9d709c22d6226b8382a8e0298c9739caf23acd14c8c0eb22e76e20f7"
     },
     "source/accounts/pageant.rst": {
       "bytes": 5437,
@@ -2569,5 +2569,5 @@
       "sha256": "7a659282cded2a5a3d2a8fbdcba05427bfdbbcc31329f3c612f88d067a87ae4d"
     }
   },
-  "upstream_committed_at": "2026-12-15T15:10:38Z"
+  "upstream_committed_at": "2026-12-18T15:22:53Z"
 }
