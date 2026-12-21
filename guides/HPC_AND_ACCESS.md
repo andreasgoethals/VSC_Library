@@ -17,9 +17,10 @@ Use a [transfer allocation or Globus](STORAGE.md#transfers) for long copies.
 
 ## SSH from Windows
 
-Follow the [VSC account instructions](https://docs.vscentrum.be/accounts/index.html)
-to configure SSH certificates and the agent once. With Smallstep configured
-for VSC, use PowerShell to request a certificate, complete the browser sign-in
+For Windows OpenSSH, install the Smallstep client with
+`winget install Smallstep.step`. Follow the [Smallstep setup guide](https://docs.vscentrum.be/accounts/mfa_login_smallstep.html)
+to configure the VSC context and start the Windows OpenSSH agent.
+Then use PowerShell to request a certificate, complete the browser sign-in
 and connect with your own VSC login.
 
     step ssh login --context VSC

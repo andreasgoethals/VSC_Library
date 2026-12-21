@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-21
+
+- Updated the Windows OpenSSH setup in the access guide to name the Smallstep client package and link to the certificate instructions.
+- Refreshed the official documentation snapshot to [bbec11b30182](https://github.com/hpcleuven/VscDocumentation/commit/bbec11b30182f1270b18d6c48d51e05b3eb18335) (upstream commit date 2026-12-21); recomputed source hashes and guide review flags.
+
 ## 2026-12-20
 
 - Refreshed the official documentation snapshot to [02f44f93ee5c](https://github.com/hpcleuven/VscDocumentation/commit/02f44f93ee5cd0408a33233772e1c668482eb00b) (upstream commit date 2026-12-19); recomputed source hashes and guide review flags.
