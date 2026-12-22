@@ -1,6 +1,6 @@
 {
   "branch": "master",
-  "commit": "bbec11b30182f1270b18d6c48d51e05b3eb18335",
+  "commit": "c70eb6eba312d3621221f03cde40ed934c38cbf1",
   "excluded_assets": {
     "images/cluster_view.odg": {
       "bytes": 44660,
@@ -1286,7 +1286,7 @@
   "repository": "https://github.com/hpcleuven/VscDocumentation",
   "schema_version": 1,
   "snapshot": "VSC Repository.txt",
-  "snapshot_sha256": "5607c94b62af307cc16d53b4db0ec2ca99a6c6c367064b48ee075b289dea0975",
+  "snapshot_sha256": "c0538f14a7b20a62d5b3cce39a384dd2b8ac6db521cf05242e341c6dde09ec4c",
   "text_files": {
     ".github/workflows/main.yml": {
       "bytes": 338,
@@ -1561,8 +1561,8 @@
       "sha256": "6a55cdc455f2e5a278d68399642c194e9d6902f4a987c18680a82374950a1295"
     },
     "source/antwerp/upcoming_changes_q1_2027.rst": {
-      "bytes": 12509,
-      "sha256": "a86a52dbb61381d45bf231173487102d35db422987a2543a58c4e2129a1cb098"
+      "bytes": 12519,
+      "sha256": "800467c0dff69087ccad57d327fdbce36f9b2d32079ce5a1ec8cadc586d1aa56"
     },
     "source/brussel/tier1_sofia.rst": {
       "bytes": 21155,
@@ -2573,5 +2573,5 @@
       "sha256": "7a659282cded2a5a3d2a8fbdcba05427bfdbbcc31329f3c612f88d067a87ae4d"
     }
   },
-  "upstream_committed_at": "2026-12-21T00:12:32Z"
+  "upstream_committed_at": "2026-12-21T13:15:56Z"
 }

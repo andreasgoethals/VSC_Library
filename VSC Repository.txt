@@ -1,8 +1,8 @@
 VSC Repository - automatically scraped official VSC documentation
 Repository: https://github.com/hpcleuven/VscDocumentation
 Branch: master
-Commit: bbec11b30182f1270b18d6c48d51e05b3eb18335
-Upstream commit date: 2026-12-21T00:12:32Z
+Commit: c70eb6eba312d3621221f03cde40ed934c38cbf1
+Upstream commit date: 2026-12-21T13:15:56Z
 License: GPL-3.0 (upstream LICENSE is included below and retained at repository root).
 Content is upstream source, including historical pages and site-specific tabs.
 Read guides/ for current KU Leuven interpretation; consult live status before running jobs.
@@ -7096,7 +7096,7 @@ the private/public SSH key pairs.
 *Users that connect to the cluster using SSH keys will have to
 switch to SSH certificates instead.*
 
-Summarized, there are 2 ways to :ref:`obtain an SSH certificate
+Summarized, there are currently 2 ways to :ref:`obtain an SSH certificate
 <mfa-with-ssh-agent>`:
 
 - :ref:`Firewall-based certificate<firewall-based-certificate>`
