@@ -1,7 +1,8 @@
 # Software and reproducible environments
 
-For [Leuven and Sofia](STORAGE.md#leuven-and-sofia), pin the same source
-and dependencies. Rebuild the environment against each site's toolchain.
+For [Leuven and Sofia](STORAGE.md#leuven-and-sofia), fetch the same published
+revision and submodule pins directly from Git on each site. Pin dependencies
+and rebuild the environment against each site's toolchain.
 Avoid copying virtual environments or reusing absolute Leuven paths on
 Sofia. Validate any staged container against the target GPU and driver.
 

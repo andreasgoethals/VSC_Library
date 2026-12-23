@@ -20,8 +20,12 @@ the guides without installing a package.
 | Estimate Leuven credits or diagnose failures | [Operations](guides/OPERATIONS.md) |
 | Register or update the library in a project | [Integration](guides/INTEGRATION.md) |
 
-**Working on both tiers?** Leuven holds the authoritative research files.
-Use [one folder per project and verified one-way copies](guides/STORAGE.md#leuven-and-sofia).
+**Working on both tiers?** Leuven holds the authoritative copy of all project
+files. On Sofia, check out the code directly from Git. Return all results
+through [Globus from Sofia to Leuven](guides/SOFIA.md#globus-between-sites).
+The [project workflow](guides/STORAGE.md#leuven-and-sofia) excludes transfers
+from Leuven to Sofia.
+
 For a new grant, first check [Sofia access and expiry](guides/SOFIA.md).
 Keep real paths, accounts and run instructions in the project's `docs/VSC.md`.
 

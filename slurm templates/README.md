@@ -3,7 +3,7 @@
 These are **Leuven Tier-2 templates**. For [Sofia H200 jobs](../guides/SOFIA.md#h200-jobs)
 use a project-owned script with Sofia's resource rules. The transfer template
 handles locally visible filesystems. Use [Globus](../guides/SOFIA.md#globus-between-sites)
-for transfers between Leuven and Sofia.
+to return all Sofia results to Leuven. Do not transfer files in reverse.
 
 ## Submission contract
 

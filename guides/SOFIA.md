@@ -1,8 +1,11 @@
 # Tier-1 Sofia
 
 Sofia is the VSC Tier-1 compute cluster hosted at VUB. It has its own
-login service, scheduler and scratch storage. Follow the [Leuven and Sofia
-workflow](STORAGE.md#leuven-and-sofia) to select inputs and return results.
+login service, scheduler and scratch storage.
+[Leuven holds the complete, authoritative project](STORAGE.md#leuven-and-sofia).
+On Sofia, clone or fetch the code directly from Git and check out the approved
+commit with its pinned submodules. Return every result to Leuven via Globus.
+Do not transfer files from Leuven to Sofia.
 
 ## Access and allocation
 
@@ -31,6 +34,7 @@ data. VSC deletes the project data after that window.
 
 ## Globus between sites
 
+**Sofia project scratch → Leuven project storage.**
 Use the [VSC collections directory](https://docs.vscentrum.be/globus/collections.html).
 Select **VSC sofia projects** for awarded projects. The managed collections transfer data directly.
 Your PC can disconnect after submission.
@@ -38,12 +42,12 @@ Globus Connect Personal is only needed when using the PC as a collection.
 
 | Location | Path in Globus File Manager or the CLI |
 |---|---|
-| Leuven GPFS project collection | `/GROUP/PROJECT/` because the collection already opens at `/gpfs1/project` |
-| Sofia projects collection | `/sofia/projects/GRANT/PROJECT/` using the exact grant directory spelling |
+| Source on Sofia | `/sofia/projects/GRANT/PROJECT/` using the exact grant directory spelling |
+| Destination on Leuven GPFS | `/GROUP/PROJECT/` because the collection already opens at `/gpfs1/project` |
 
 List the parents first. A grant ID printed in capitals can have a lowercase
-directory. Match the listing exactly. The project subfolder may still be
-absent before the first transfer.
+directory. Match the listing exactly. Confirm the Sofia run directory exists
+and choose a fresh destination in the authoritative Leuven project.
 
 ### PowerShell preview
 
@@ -51,7 +55,8 @@ With the [Globus CLI](https://docs.vscentrum.be/globus/cli.html) installed,
 run `globus whoami`. If needed, use `globus login` and follow any collection
 consent prompts. Browser access alone does not grant CLI consent. The
 following UUIDs identify public VSC collections. Replace the four placeholder
-names with verified directory names before previewing a selected input folder.
+names (`GRANT`, `GROUP`, `PROJECT` and `RUN_ID`) with verified values. This
+example returns a closed run directory containing all its results.
 
 ```powershell
 $leuven = '49da2af5-d757-4998-8dc1-b5cecb91893d'
@@ -59,16 +64,16 @@ $sofia = 'd9e37ac8-6279-45a6-8622-0e7811aa8ace'
 globus ls "${leuven}:/"
 globus ls "${sofia}:/sofia/projects/"
 
-$source = "${leuven}:/GROUP/PROJECT/data/VERSION/"
-$target = "${sofia}:/sofia/projects/GRANT/PROJECT/data/VERSION/"
+$source = "${sofia}:/sofia/projects/GRANT/PROJECT/runs/RUN_ID/"
+$target = "${leuven}:/GROUP/PROJECT/runs/RUN_ID/"
 globus transfer $source $target --recursive --sync-level checksum --verify-checksum --dry-run
 ```
 
 The preview shows the requested paths. It does not test write access, enumerate
-all changes or measure speed. For an approved copy, check the destination
-first and remove only `--dry-run`. Checksum sync skips matching files but
-**can overwrite a different file at the same path**. Use fresh version or run
-directories and leave destination deletion disabled.
+all changes or measure speed. Before removing `--dry-run`, confirm that
+the source is Sofia and the destination is a fresh Leuven run directory.
+Checksum sync skips matching files but **can overwrite a different file at
+the same path**. Leave destination deletion disabled.
 
 Record the task ID and inspect `globus task show TASK_ID` or File Manager
 **Activity**. Wait for `SUCCEEDED` and verify the manifest. Follow the

@@ -30,11 +30,13 @@ For a fresh clone, use `git clone --recurse-submodules PROJECT_URL`.
 - Array identifiers, concurrency limits, output ownership and checkpoint contract.
 - Links to project run logs and the source/configuration identity they validate.
 
-For a project running on [both tiers](STORAGE.md#leuven-and-sofia), also
-record the Leuven source of truth, matching Sofia project folder, collection
-paths, permitted data subset and grant end date. Identify which site writes
-each run, which files must return, and how the project verifies and accepts
-them. Keep site-specific environment setup separate. Link to the run manifest for each comparison.
+For a project running on [both tiers](STORAGE.md#leuven-and-sofia), document
+where Leuven keeps the complete, authoritative project. Record the Git remote,
+commit and submodule pins used on Sofia, the approved input source and the
+site-specific environment setup. Document the one-way Globus route from
+Sofia to Leuven for every result, including both collection paths, the grant
+end date and the manifest checks used to verify each run. Do not configure
+a reverse transfer. Identify the writer and link to the manifest for each run.
 
 Keep credentials and private keys outside tracked files. Project documentation
 can refer to locally configured account/path variables without copying their

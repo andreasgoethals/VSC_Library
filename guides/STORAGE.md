@@ -2,41 +2,35 @@
 
 ## Leuven and Sofia
 
-**Leuven project storage holds the authoritative research files.** Use Sofia
-project scratch for the subset needed by an approved Tier-1 run. This is the
-library's workflow for projects using both sites. Keep independent backups
-of irreplaceable files because neither project filesystem provides one.
+**Leuven is the authoritative home for all project files.** Keep the complete
+project in Leuven, including the code revision, inputs, configuration and
+every run's results. Sofia provides temporary workspace for Tier-1 compute.
+This is a project convention for using both tiers.
 
-Keep **one folder per research project** under each allocation. Preserve the
-project's existing relative paths. For example, the same input can live at
-`GROUP/PROJECT/data/VERSION/` in Leuven and `GRANT/PROJECT/data/VERSION/`
-on Sofia. Only create a Sofia folder when the project needs it. See
-[collection paths and a PowerShell preview](SOFIA.md#globus-between-sites).
+**Between these sites, use Globus only from Sofia to Leuven.** Never copy files from
+Leuven to Sofia, including inputs, starting checkpoints or environments.
+Do not mirror the two locations or propagate deletions.
 
-| What | How to keep the two sites consistent |
-|---|---|
-| Code and configuration | Check out the same Git commit and submodule pins on each site. Record any run-specific settings. |
-| Inputs and starting checkpoints | Copy selected, versioned files from Leuven to Sofia. Freeze them for the run. |
-| Software and caches | Build each environment on its target cluster. Stage only validated images or necessary cache files. |
-| New outputs and checkpoints | Give each run a unique ID and a single writer. Return completed files from Sofia to a fresh run directory in Leuven. |
+1. **Prepare the run.** On Sofia, clone or fetch directly from the project's
+   Git remote. Check out the published commit and its recorded submodule
+   pins. Build the environment for Sofia. Verify that the required inputs
+   are available from an approved source on Sofia and match the versions
+   recorded in Leuven. If they are unavailable, pause the run.
+2. **Isolate the output.** Use one folder per project, a unique run ID and
+   one writer per run. Record the commit, input hashes and settings. Keep
+   results, logs, checkpoints and run metadata together under the run ID.
+3. **Return every result.** Use [managed Globus collections](SOFIA.md#globus-between-sites)
+   to copy the complete run into a fresh directory in Leuven. Include results
+   from interrupted runs. During long runs, return closed checkpoint generations
+   periodically. Resume only from a complete, verified checkpoint. Never
+   transfer files or databases while they are being written.
+4. **Verify the Leuven copy.** Record the Globus task ID, wait for
+   `SUCCEEDED` and compare relative paths, file counts, sizes and checksums
+   against the run manifest. Keep conflicting versions separate. Retain the
+   Sofia source until recovery from Leuven has been verified.
 
-1. **Before staging**, check data permissions, source version, file count,
-   bytes, available space and room for outputs. Exclude live databases,
-   locks, temporary files, snapshots and unrelated runs.
-2. **Before compute**, wait for the transfer to succeed. Check the destination
-   against the input manifest. Record the Git revision, input hashes, transfer
-   task ID and run ID. Use distinct run IDs for concurrent work on both tiers.
-3. **During long runs**, return closed, immutable checkpoint generations
-   periodically. Resume only from a complete, verified generation. Never
-   copy a checkpoint while it is being written.
-4. **After the run**, return results, required checkpoints, logs and run
-   metadata. Verify counts, sizes and checksums against the run manifest,
-   then register the verified Leuven copy as authoritative. Keep conflicting
-   versions separate for review. Retain the source until recovery is verified.
-
-Use explicit one-way transfers for each step. A two-way mirror or deletion
-propagation could destroy a good copy. Plan the final return before
-[Sofia grant expiry](SOFIA.md#storage-and-expiry).
+Complete the return before [Sofia grant expiry](SOFIA.md#storage-and-expiry).
+Keep independent backups of irreplaceable files.
 
 ## Choose storage by lifetime and I/O
 
@@ -118,7 +112,7 @@ periodically to shared storage so an interrupted job can recover.
 
 | Route | Method |
 |---|---|
-| Leuven GPFS ↔ Sofia project scratch | Use [managed Globus collections](SOFIA.md#globus-between-sites) and the [return procedure](#leuven-and-sofia). |
+| Sofia project scratch → Leuven GPFS | Use [managed Globus collections](SOFIA.md#globus-between-sites) and the [return procedure](#leuven-and-sofia). |
 | Leuven Lustre ↔ GPFS | For copies over a few minutes, use a [transfer allocation](<../slurm templates/README.md#transfer-and-interactive-helpers>) with both filesystems visible. Leuven recommends transfer jobs over Globus for volumes above 1 TB on this route. |
 | Personal computer ↔ VSC | Use the portal or SCP/SFTP for small files. For large transfers, use Globus Connect Personal and keep the computer awake with the app running. |
 
