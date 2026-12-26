@@ -2,6 +2,7 @@
 
 ## 2026-12-26
 
+- Route temporary caches to private job scratch before and after activation and pass the paths into Apptainer.
 - Validate transfer destinations before creating directories and skip links that point outside the transfer tree.
 - Log the committed VSC pin separately from the checkout and limit setup commands to the intended submodule.
 - Clarify Sofia access and visualization limits, checkpoint exit status and accounting for requeued jobs.

@@ -99,11 +99,29 @@ nested OpenMP parallelism. Choose data-loader workers with the same CPU budget
 in mind. An array of jobs each spawning a machine-sized thread pool can
 oversubscribe the allocated cores.
 
-The Leuven helper puts Hugging Face, PyTorch, Triton, CUDA and pip caches
-on writable node-local scratch when available. It falls back to native
-`$VSC_SCRATCH`, where cache directories remain until cleanup. Stage model
-files separately so jobs can start with an empty cache. For single-node
-`torchrun`, the multi-GPU template divides the CPU budget among GPU workers.
+For a Leuven job, start with an empty private cache before loading software.
+The [environment helper](../slurm%20templates/environment.sh) prefers
+`VSC_SCRATCH_NODE`, then native `VSC_SCRATCH`. It stops if neither is usable.
+Each invocation creates a separate directory. Native scratch caches can
+outlive the job and are subject to [scratch cleanup](STORAGE.md).
+For single-node `torchrun`, the multi-GPU template divides the CPU budget
+among GPU workers.
+
+- Set `CUDA_CACHE_PATH`, `TRITON_CACHE_DIR`, `TORCHINDUCTOR_CACHE_DIR` and
+  `TORCH_EXTENSIONS_DIR` before the first import. The helper also routes
+  XDG, Hugging Face, PyTorch, pip and Matplotlib caches. It repeats these
+  exports after the project's activation hook. A hook that changes them
+  must restore them before running any code inside the hook.
+- For Apptainer the helper exports matching `APPTAINERENV_` variables for
+  [clean environments](https://apptainer.org/docs/user/latest/environment_and_metadata.html).
+  Ensure the private directory is visible at the same path inside the image.
+  Bind it explicitly if needed, for example with `--bind "$XDG_CACHE_HOME:$XDG_CACHE_HOME"`.
+  Check the final paths and write access **inside the actual runtime**
+  before importing libraries. A wrapper can filter variables or remap paths.
+- Keep caches disposable. Stage model files and inputs separately, point jobs
+  at an existing verified interpreter or image, and keep the build recipe,
+  dependency versions and image digest on durable storage. Rebuilding an
+  environment per job defeats reuse. Custom launchers need equivalent routing.
 
 Profile CPU parsing, tokenization, data loading and filesystem waits when a
 GPU is idle. More GPUs do not accelerate those stages automatically.
@@ -115,13 +133,10 @@ Singularity), which runs SIF images without root. Prefer an existing module
 when one exists; containers suit hard-to-install, legacy or externally developed
 software. Essentials from the official source:
 
-- Point the cache and temporary directories away from HOME before use. The
-  source recommends adding to ~/.bashrc:
-
-      export APPTAINER_CACHEDIR=/tmp/$USER/apptainer_cachedir
-      export APPTAINER_TMPDIR=/tmp/$USER/apptainer_tmpdir
-      mkdir -p "$APPTAINER_TMPDIR"
-
+- For pulls or builds, set `APPTAINER_CACHEDIR` and `APPTAINER_TMPDIR` in
+  the job to separate private scratch subdirectories. Create both first.
+  These control image handling, independent of CUDA and Triton caches.
+  Keep job-specific paths out of login startup files.
 - Build and run on a compute node with enough RAM; store the large images
   where you have quota, for example `$VSC_DATA` at Leuven.
 - apptainer pull NAME.sif docker://IMAGE:TAG converts a registry image; prefer

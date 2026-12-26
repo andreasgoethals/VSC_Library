@@ -29,6 +29,8 @@ class CheckpointTemplateTests(unittest.TestCase):
     def run_wrapper(self, *, signal=False, checkpoint_status=85, normal_status=0, limit=1, restarts=0, hook=None):
         with tempfile.TemporaryDirectory(prefix="vsc template test ") as folder:
             root = Path(folder)
+            (root / "scratch").mkdir()
+            (root / "home").mkdir()
             if hook is not None:
                 (root / "scripts").mkdir()
                 (root / "scripts/vsc_environment.sh").write_text(hook, newline="\n")
@@ -50,10 +52,11 @@ class CheckpointTemplateTests(unittest.TestCase):
                 application.write_text(f"#!/bin/bash\nexit {normal_status}\n", newline="\n")
             for path in (fake_python, controller, application):
                 path.chmod(0o755)
-            env = dict(os.environ, SLURM_SUBMIT_DIR=shell_path(root), SLURM_JOB_ID="12345678",
+            env = dict(os.environ, HOME=shell_path(root / "home"),
+                       SLURM_SUBMIT_DIR=shell_path(root), SLURM_JOB_ID="12345678",
                        SLURM_CPUS_PER_TASK="2", SLURM_CLUSTER_NAME="wice",
                        SLURM_RESTART_COUNT=str(restarts), VSC_SCRATCH=shell_path(root / "scratch"),
-                       REQUEUE_LOG=shell_path(root / "requeue"), MARKER=shell_path(root / "checkpoint"),
+                       VSC_SCRATCH_NODE="", REQUEUE_LOG=shell_path(root / "requeue"), MARKER=shell_path(root / "checkpoint"),
                        READY=shell_path(root / "ready"))
             harness = '''
 export PATH="$1:$PATH"
@@ -78,9 +81,51 @@ wait "$batch"
             marker = (root / "checkpoint").exists()
             return result, requeue, marker
 
+    def test_cache_routing_survives_activation_and_refuses_persistent_roots(self):
+        with tempfile.TemporaryDirectory(prefix="vsc caches ") as folder:
+            root = Path(folder)
+            for name in ("scripts", "home", "data", "scratch"):
+                (root / name).mkdir()
+            (root / "scripts/vsc_environment.sh").write_text(
+                '[[ -d "$TRITON_CACHE_DIR" && "$APPTAINERENV_CUDA_CACHE_PATH" == "$CUDA_CACHE_PATH" ]] || exit 8\n'
+                'export CUDA_CACHE_PATH="$HOME" APPTAINERENV_TRITON_CACHE_DIR="$HOME"\n',
+                newline="\n")
+            env = dict(os.environ, HOME=shell_path(root / "home"), SLURM_JOB_ID="41",
+                       VSC_SCRATCH_NODE=shell_path(root / "home"), VSC_DATA=shell_path(root / "data"),
+                       VSC_SCRATCH=shell_path(root / "scratch"), APPTAINERENV_CUDA_CACHE_PATH="/stale")
+            script = """
+source "$1" "$2" /bin/bash
+for key in CUDA_CACHE_PATH TRITON_CACHE_DIR TORCHINDUCTOR_CACHE_DIR TORCH_EXTENSIONS_DIR; do
+    override=APPTAINERENV_$key
+    [[ -d "${!key}" && "${!key}" == "$XDG_CACHE_HOME/"* && "${!key}" == "${!override}" ]] || exit 9
+done
+echo "$XDG_CACHE_HOME"
+"""
+            def run():
+                return subprocess.run([BASH, "-c", script, "harness",
+                                       shell_path(ROOT / "slurm templates/environment.sh"), shell_path(root)],
+                                      env=env, capture_output=True, text=True, timeout=15)
+
+            paths = set()
+            for _ in range(2):
+                result = run()
+                self.assertEqual(result.returncode, 0, result.stderr)
+                path = result.stdout.splitlines()[-1]
+                self.assertTrue(path.startswith(env["VSC_SCRATCH"] + "/vsc-library-cache-41-"))
+                paths.add(path)
+            self.assertEqual(len(paths), 2)
+            env["VSC_SCRATCH"] = env["VSC_DATA"]
+            result = run()
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("No usable", result.stderr)
+            for name in ("home", "data"):
+                self.assertFalse(any((root / name).glob("vsc-library-cache*")))
+
     def test_project_pin_and_checkout_are_independent(self):
         with tempfile.TemporaryDirectory(prefix="vsc pin ") as folder:
             root = Path(folder)
+            (root / "scratch").mkdir()
+            (root / "home").mkdir()
             mount = root / "vsc-library"
             mount.mkdir()
 
@@ -93,7 +138,8 @@ wait "$batch"
                 return subprocess.run(
                     [BASH, "-c", 'source "$1" "$2" /bin/bash', "test",
                      shell_path(ROOT / "slurm templates/environment.sh"), shell_path(root)],
-                    env=dict(os.environ, VSC_SCRATCH=shell_path(root), SLURM_JOB_ID="1",
+                    env=dict(os.environ, HOME=shell_path(root / "home"),
+                       VSC_SCRATCH=shell_path(root / "scratch"), SLURM_JOB_ID="1",
                              VSC_SCRATCH_NODE=""), check=True, capture_output=True, text=True)
 
             git(root, "init", "-q")
@@ -164,12 +210,15 @@ wait "$batch"
     def test_nounset_is_restored_after_consumer_hook(self):
         with tempfile.TemporaryDirectory(prefix="vsc hook test ") as folder:
             root = Path(folder)
+            (root / "scratch").mkdir()
+            (root / "home").mkdir()
             (root / "scripts").mkdir()
             (root / "scripts/vsc_environment.sh").write_text("echo hook ran\n", newline="\n")
             fake_python = root / "fake-python"
             fake_python.write_text("#!/bin/bash\necho test interpreter\n", newline="\n")
             fake_python.chmod(0o755)
-            env = dict(os.environ, SLURM_JOB_ID="1", SLURM_CPUS_PER_TASK="1",
+            env = dict(os.environ, HOME=shell_path(root / "home"),
+                       SLURM_JOB_ID="1", SLURM_CPUS_PER_TASK="1",
                        VSC_SCRATCH=shell_path(root / "scratch"))
             env.pop("VSC_SCRATCH_NODE", None)
             script = 'source "$1" "$2" "$3"; [[ $- == *u* ]] && echo nounset-on'
@@ -219,6 +268,8 @@ class MultiGpuTemplateTests(unittest.TestCase):
     def run_multi_gpu(self, *, node_scratch=True):
         with tempfile.TemporaryDirectory(prefix="vsc multi gpu test ") as folder:
             root = Path(folder)
+            (root / "scratch").mkdir()
+            (root / "home").mkdir()
             templates = root / "vsc-library/slurm templates"
             templates.mkdir(parents=True)
             shutil.copyfile(ROOT / "slurm templates/environment.sh", templates / "environment.sh")
@@ -233,7 +284,8 @@ class MultiGpuTemplateTests(unittest.TestCase):
             for path in (fake_python, smi):
                 path.chmod(0o755)
             (root / "node").mkdir()
-            env = dict(os.environ, SLURM_SUBMIT_DIR=shell_path(root), SLURM_JOB_ID="4242",
+            env = dict(os.environ, HOME=shell_path(root / "home"),
+                       SLURM_SUBMIT_DIR=shell_path(root), SLURM_JOB_ID="4242",
                        SLURM_CPUS_PER_TASK="32", SLURM_GPUS_ON_NODE="4",
                        VSC_SCRATCH=shell_path(root / "scratch"))
             env.pop("VSC_SCRATCH_NODE", None)
@@ -254,12 +306,12 @@ class MultiGpuTemplateTests(unittest.TestCase):
     def test_caches_prefer_node_local_scratch(self):
         result, root = self.run_multi_gpu()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn(f"HF={root}/node/vsc-library-cache/", result.stdout)
+        self.assertIn(f"HF={root}/node/vsc-library-cache-", result.stdout)
 
     def test_caches_fall_back_to_native_scratch(self):
         result, root = self.run_multi_gpu(node_scratch=False)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn(f"HF={root}/scratch/vsc-library-cache/", result.stdout)
+        self.assertIn(f"HF={root}/scratch/vsc-library-cache-", result.stdout)
 
 
 @unittest.skipUnless(BASH, "Bash is needed for transfer-path regression checks")
