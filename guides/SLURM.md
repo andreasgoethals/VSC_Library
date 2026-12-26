@@ -97,6 +97,13 @@ The [checkpoint wrapper](<../slurm templates/README.md#checkpoint-contract>)
 forwards a signal to the application. The application must save and validate
 its own state. Distinguish wrapper-requested restarts from Slurm's system
 requeues when choosing the restart limit. Budget for each new allocation.
+To see earlier attempts under the same ID, select the job's cluster and
+include [duplicate accounting records](https://slurm.schedmd.com/sacct.html#OPT_duplicates).
+
+    sacct -D --clusters=wice -j JOB_ID --format=JobID,Submit,Start,End,State,ExitCode
+
+Compare submission times and exit codes. A saved checkpoint with exit 85
+still needs a successful continuation.
 
 ## Efficiency and evidence
 

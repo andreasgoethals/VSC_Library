@@ -78,6 +78,39 @@ wait "$batch"
             marker = (root / "checkpoint").exists()
             return result, requeue, marker
 
+    def test_project_pin_and_checkout_are_independent(self):
+        with tempfile.TemporaryDirectory(prefix="vsc pin ") as folder:
+            root = Path(folder)
+            mount = root / "vsc-library"
+            mount.mkdir()
+
+            def git(repo, *args):
+                return subprocess.check_output(
+                    ["git", "-C", str(repo), "-c", "user.name=Test", "-c",
+                     "user.email=test@example.invalid", *args], text=True).strip()
+
+            def run():
+                return subprocess.run(
+                    [BASH, "-c", 'source "$1" "$2" /bin/bash', "test",
+                     shell_path(ROOT / "slurm templates/environment.sh"), shell_path(root)],
+                    env=dict(os.environ, VSC_SCRATCH=shell_path(root), SLURM_JOB_ID="1",
+                             VSC_SCRATCH_NODE=""), check=True, capture_output=True, text=True)
+
+            git(root, "init", "-q")
+            git(root, "commit", "--allow-empty", "-qm", "parent")
+            self.assertIn("VSC Library checkout: unavailable", run().stdout)
+            git(mount, "init", "-q")
+            git(mount, "commit", "--allow-empty", "-qm", "first")
+            pin = git(mount, "rev-parse", "HEAD")
+            git(root, "update-index", "--add", "--cacheinfo", f"160000,{pin},vsc-library")
+            git(root, "commit", "-qm", "record pin")
+            self.assertNotIn("differs", run().stderr)
+            git(mount, "commit", "--allow-empty", "-qm", "second")
+            result = run()
+            self.assertIn(f"VSC Library pin: {pin}", result.stdout)
+            self.assertIn("VSC Library checkout: " + git(mount, "rev-parse", "HEAD"), result.stdout)
+            self.assertIn("differs", result.stderr)
+
     def test_normal_completion_never_requeues(self):
         result, requeue, _ = self.run_wrapper()
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -256,6 +289,8 @@ class TransferTemplateTests(unittest.TestCase):
             command = [BASH, "-c", 'export PATH="$1:$PATH"; exec bash "$2" "$3" "$4"',
                        "harness", shell_path(binary), shell_path(ROOT / "slurm templates/transfer.slurm"), src, dst]
             result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=10)
+            if mode == "nested":
+                self.assertFalse((source / "child").exists())
             args = (root / "copy-log").read_bytes().decode().split("\0")[:-1] if (root / "copy-log").exists() else []
             return result, args
 
@@ -293,7 +328,8 @@ class TransferTemplateTests(unittest.TestCase):
         self.assertIn("--partial-dir=.rsync-partial", args)
         self.assertNotIn("--partial", args)
         self.assertIn("--links", args)
-        self.assertIn("--copy-unsafe-links", args)
+        self.assertIn("--safe-links", args)
+        self.assertNotIn("--copy-unsafe-links", args)
         self.assertIn("source with spaces/", args[-2])
         self.assertIn("destination with spaces/", args[-1])
 

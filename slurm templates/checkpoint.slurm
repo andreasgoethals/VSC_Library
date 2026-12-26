@@ -29,11 +29,11 @@ shift
 # --requeue also lets Slurm itself requeue this job, e.g. after a node failure.
 # The wrapper does not request such system restarts and cannot bound them, but
 # they increment SLURM_RESTART_COUNT and so consume the limit below. With a
-# limit of 0, submit with --no-requeue to forbid them. Append mode keeps
-# earlier attempts' logs.
+# limit of 0, submit with --no-requeue to request none. Site policy may override this.
+# Append mode keeps earlier attempts' logs. Exit 85 alone cannot satisfy afterok.
 restarts="${SLURM_RESTART_COUNT:-0}"
 [[ "$restarts" =~ ^[0-9]+$ ]] || { echo "Invalid SLURM_RESTART_COUNT: $restarts" >&2; exit 2; }
-echo "Attempt $((restarts + 1)); total automatic restarts allowed: $max_restarts"
+echo "Attempt $((restarts + 1)); wrapper restart limit: $max_restarts"
 if (( restarts > max_restarts )); then
     echo "Restart count $restarts exceeds the limit (system requeue); no further requeue will be requested." >&2
 fi

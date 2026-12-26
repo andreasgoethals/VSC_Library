@@ -9,15 +9,20 @@ in `docs/VSC.md`, and make shared changes in the standalone checkout.
 Run from the consuming project's root:
 
     git submodule add -b main https://github.com/andreasgoethals/VSC_Library.git vsc-library
-    git submodule update --init --recursive
     git submodule status -- vsc-library
 
 Review the `.gitmodules` entry, submodule pin and project documentation
 together. Commit only those intended changes.
 
-For an existing registration, use `git submodule update --init --recursive`
-after fetching and checking out the parent revision, including on VSC.
-For a fresh clone, use `git clone --recurse-submodules PROJECT_URL`.
+To align an existing registration with a checked-out parent revision,
+check for staged pins and local submodule edits first. Preserve any pending
+work. If only a clean checkout needs alignment, run the second command.
+
+    git status --short -- vsc-library
+    git submodule update --init -- vsc-library
+
+For a fresh clone that needs every registered library, use
+`git clone --recurse-submodules PROJECT_URL`.
 
 ## What belongs in the parent's docs/VSC.md
 

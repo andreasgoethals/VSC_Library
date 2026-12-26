@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26
+
+- Validate transfer destinations before creating directories and skip links that point outside the transfer tree.
+- Log the committed VSC pin separately from the checkout and limit setup commands to the intended submodule.
+- Clarify Sofia access and visualization limits, checkpoint exit status and accounting for requeued jobs.
+
 ## 2026-12-23
 
 - Clarified that Leuven holds the complete project. Sofia checks out code from Git and returns all results to Leuven via Globus. Corrected the transfer direction in the PowerShell example.

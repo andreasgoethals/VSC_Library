@@ -57,6 +57,11 @@ Array applications read SLURM_ARRAY_TASK_ID to select work and unique output
 locations. The script does not silently append an application-specific flag.
 Customize the array range and concurrency limit when submitting.
 
+The environment helper logs the VSC commit recorded by the parent and the
+commit actually checked out. A mismatch warrants investigation before
+attributing results to a library revision. An unavailable value means the
+helper could not establish that part of the run history.
+
 ## Transfer and interactive helpers
 
 The transfer script accepts two absolute directories visible to its wICE
@@ -67,9 +72,9 @@ interactive allocation.
 The script copies directory contents without preserving timestamps. It
 keeps partial files in `.rsync-partial` and skips existing destination files
 even if their contents differ. Retry an interrupted copy with the same
-source version. Use a fresh destination for changed inputs. Check links
-first. Relative links inside the source tree stay links, while unsafe links
-can copy their targets from outside the tree. Verify the destination
+source version. Use a fresh destination for changed inputs. The script keeps relative links that
+stay within the transfer tree. It skips absolute links and links pointing
+outside the tree. Review linked inputs before submission and verify the copy
 against the source manifest. See [scratch lifetime](../guides/STORAGE.md#staging-without-losing-work).
 
 For an interactive shell, run the following command on a Leuven login node.
@@ -92,7 +97,12 @@ checkpoint status. The wrapper never requeues an ordinary failure or an
 unconfirmed checkpoint. Because the script sets --requeue, Slurm itself may
 also requeue the job, for example after a node failure. The wrapper cannot
 bound those restarts, but they increase SLURM_RESTART_COUNT and so consume
-the same budget. With limit 0, also pass --no-requeue to sbatch to forbid them.
+the same budget. With limit 0, pass `--no-requeue` to request no system
+restarts. The site's [ForceRequeueOnFail setting](https://slurm.schedmd.com/sbatch.html#OPT_no-requeue)
+can override that request. When the application saves a checkpoint and the
+wrapper has no restarts left, the script returns 85. This nonzero exit
+does not satisfy an `afterok` dependency. Resume from the saved checkpoint
+before treating the computation as complete.
 Logs are opened in append mode, so each restart adds to the same job log.
 Adapt the default CPU resources to a GPU allocation only when the application
 and resume contract have been tested.

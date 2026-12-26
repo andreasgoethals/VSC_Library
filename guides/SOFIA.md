@@ -15,10 +15,13 @@ Do not transfer files from Leuven to Sofia.
 2. Check [Tier-1 status](https://status.vscentrum.be/tier1_compute.html).
    Open [Sofia OnDemand](https://portal.sofia.vub.be/) or connect with
    `ssh YOUR_VSC_ID@login.sofia.vub.be` using VSC SSH authentication.
+   MFA certificates work from any public network. A key registered on the
+   VSC account page requires a Flemish university network, for example
+   through the university VPN or a VSC Tier-2 cluster.
    Verify the first host fingerprint against the [Sofia guide](https://docs.vscentrum.be/brussel/tier1_sofia.html).
    A valid certificate alone cannot establish that the login service is online.
 3. Use the partition and Slurm account specified in the award for batch
-   jobs and portal sessions. The Hub resource name can differ from the
+   jobs and portal sessions, except on `zen5_vis` as described below. The Hub resource name can differ from the
    Slurm account string. See [H200 requests](#h200-jobs).
 
 ## Storage and expiry
@@ -102,6 +105,11 @@ Sofia has 98 nodes across four partitions in the reviewed inventory.
 | `zen5_himem` | 16 | High-memory CPU workloads |
 | `zen4_h200` | 22 | Eight H200 GPUs per node, 176 total |
 | `zen5_vis` | 4 | Visualization and light debugging on RTX 5000 Ada |
+
+For light interactive work on `zen5_vis`, the default `vsc` account suffices.
+Jobs consume no credits. The limit per user is **one GPU and 32 CPU cores**
+across all concurrent jobs on that partition. Requests exceeding either
+limit wait in the queue.
 
 Use Sofia's own Slurm service. Omit Leuven cluster selectors. On
 `zen4_h200`, request **exactly 24 CPU cores per GPU**. For one task per GPU,

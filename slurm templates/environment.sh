@@ -41,8 +41,25 @@ export PIP_CACHE_DIR="$cache/pip" MPLCONFIGDIR="$cache/matplotlib"
 mkdir -p "$HF_HOME" "$TORCH_HOME" "$TRITON_CACHE_DIR" "$CUDA_CACHE_PATH" "$PIP_CACHE_DIR" "$MPLCONFIGDIR"
 echo "Job: $SLURM_JOB_ID Cluster: ${SLURM_CLUSTER_NAME:-unknown} Partition: ${SLURM_JOB_PARTITION:-unknown}"
 echo "Node: $(hostname) CPUs: $threads UTC: $(date -u +%FT%TZ)"
-echo "Project commit: $(git rev-parse HEAD 2>/dev/null || echo unavailable)"
-echo "VSC Library pin: $(git -C vsc-library rev-parse HEAD 2>/dev/null || echo unavailable)"
+project_commit=unavailable
+vsc_pin=unavailable
+vsc_checkout=unavailable
+if [[ -z "$(git rev-parse --show-prefix 2>/dev/null)" ]] && git rev-parse --verify HEAD >/dev/null 2>&1; then
+    project_commit="$(git rev-parse HEAD)"
+    entry="$(git ls-tree HEAD -- vsc-library)"
+    if [[ "$entry" == "160000 commit "* ]]; then
+        read -r _ _ vsc_pin _ <<< "$entry"
+    fi
+fi
+if prefix="$(git -C vsc-library rev-parse --show-prefix 2>/dev/null)" && [[ -z "$prefix" ]]; then
+    vsc_checkout="$(git -C vsc-library rev-parse --verify HEAD 2>/dev/null || echo unavailable)"
+fi
+echo "Project commit: $project_commit"
+echo "VSC Library pin: $vsc_pin"
+echo "VSC Library checkout: $vsc_checkout"
+if [[ "$vsc_pin" != unavailable && "$vsc_checkout" != unavailable && "$vsc_pin" != "$vsc_checkout" ]]; then
+    echo "Warning: VSC Library checkout differs from the committed pin." >&2
+fi
 echo "Interpreter: $PYTHON"
 echo "Temporary caches: $cache"
 "$PYTHON" --version
