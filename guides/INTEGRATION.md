@@ -43,9 +43,10 @@ Sofia to Leuven for every result, including both collection paths, the grant
 end date and the manifest checks used to verify each run. Do not configure
 a reverse transfer. Identify the writer and link to the manifest for each run.
 
-Keep credentials and private keys outside tracked files. Project documentation
-can refer to locally configured account/path variables without copying their
-values into this shared public library.
+Keep credentials and private keys outside the checkout and synced folders.
+Use the site's sign-in method for cluster access. Never copy local keys into
+job scripts, submission environments, logs or caches. Document variable names
+with fake values only. Git ignore rules do not protect files already tracked.
 
 ## Update a pin
 

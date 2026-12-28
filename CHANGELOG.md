@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-28
+
+- Ignore local credential and private key files while keeping public examples visible.
+
 ## 2026-12-26
 
 - Route temporary caches to private job scratch before and after activation and pass the paths into Apptainer.
